@@ -109,8 +109,10 @@
      radius — labelled 範圍 rather than 距離 so it is not confused
      with each row's distance to its stop) over 「排序」, both
      two-character labels in one grid column and both segments in
-     the other, so the two pills line up edge to edge and each
-     splits into three equal parts. The wrappers use
+     the other, so the two pills line up edge to edge (the radius
+     pill splits into four equal parts — 100/300/500/1000 m, the
+     100 m choice for dense areas with too many stops — and the
+     sort pill into three). The wrappers use
      display:contents so label and segment are grid items; hiding
      a wrapper hides its row. No top margin until a location makes
      the rows visible. On wider screens the rows cap at the same
@@ -517,6 +519,7 @@
     <span class="ctrl-wrap" id="radiusWrap" hidden>
       <span class="ctrl-label">範圍</span>
       <span class="seg" role="group" aria-label="附近範圍" id="radiusSeg">
+        <button type="button" data-radius="100" aria-pressed="false">100米</button>
         <button type="button" data-radius="300" aria-pressed="true">300米</button>
         <button type="button" data-radius="500" aria-pressed="false">500米</button>
         <button type="button" data-radius="1000" aria-pressed="false">1000米</button>
@@ -580,7 +583,7 @@
     <summary>使用說明同資料來源</summary>
     <div class="footer-body" id="footerBody">
     下面分四頁：附近路線（巴士同小巴）、常用路線、找路線、港鐵。到站時間來自九巴／龍運、城巴、嶼巴、專線小巴同港鐵官方即時資料；「原定班次」係按時間表推算。定位只喺附近路線頁（首頁）上面顯示你而家位置（位置名由 OpenStreetMap 按座標換算，換算唔到就顯示最近港鐵站），其他三頁唔顯示定位；常用同港鐵頁頁頂只留資料更新時間、自動更新同更新掣一行，找路線頁連更新行都唔顯示，廣告同搜尋直接置頂。
-    附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（500／1000 米一樣），預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站（冇即時班次嘅排最後）或者最近車站排列。每行站名下面加步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係「趕唔切」（嗰班唔再標紅，唔使白跑）。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個）。港鐵頁上面預留廣告位，下面獨立顯示最近嘅港鐵站（2 公里內最多三個，冇就顯示最近一個），每站一張卡，班次按月台號排列；想睇指定港鐵站，去找路線頁用站名搜尋撳入嚟，唔使改定位，睇完撳「睇返最近車站」返去最近站；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面），底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，可以按置頂次序（箭咀調位）、最快到站或者路線號排序，取消置頂之後有幾秒可以撳「復原」。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，頁頂顯示資料幾多秒前更新。
+    附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（100／500／1000 米一樣，車站太密嗰陣揀 100 米收窄，100 米唔會自動擴大範圍，範圍內冇站就揀返大啲），預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站（冇即時班次嘅排最後）或者最近車站排列。每行站名下面加步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係「趕唔切」（嗰班唔再標紅，唔使白跑）。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個）；尾站本身只落客、唔做上車站，入總站方向唔會喺尾站出，範圍內有較早站就用較早站，尾二站照常顯示。港鐵頁上面預留廣告位，下面獨立顯示最近嘅港鐵站（2 公里內最多三個，冇就顯示最近一個），每站一張卡，班次按月台號排列；想睇指定港鐵站，去找路線頁用站名搜尋撳入嚟，唔使改定位，睇完撳「睇返最近車站」返去最近站；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面），底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，可以按置頂次序（箭咀調位）、最快到站或者路線號排序，取消置頂之後有幾秒可以撳「復原」。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，頁頂顯示資料幾多秒前更新。
     撳任何一條路線會開路線詳情頁：按次序列出沿途車站，可以撳「Google 地圖睇路線」跳去 Google 地圖睇由上車站去落車站嘅公共交通路線，上車站會展開顯示下一班時間；展開入面可以揀落車站（港鐵可以揀全港任何港鐵站做終點，跨綫轉車都計埋車程、站數同車資），按上車站同落車站估算車程同坐幾多個站，有下一班時間就加埋預計到達鐘點（例如預計 14:05 到達；有營辦商到站時間就按嗰個推算，冇就按站距同停站時間估算，只供參考，唔係營辦商公布嘅車程）。亦可以切換方向、撳其他車站轉上車站同置頂。每行左邊係路線號同營辦商，中間上面行係往終點站、右邊係車資（港鐵行右邊改放月台牌，唔顯示車資），下面行係上車站名、右邊係距離（站名太長會縮短顯示，車資／月台同距離固定喺右邊，唔會俾遮住），右邊大字係首班仲有幾多分鐘到、下面加開車鐘點（例如 13:42開）、再下面細字係之後班次；右邊出時鐘圖示即係暫時冇即時班次。九巴（紅）同龍運（青）班次分開標示，附近頁篩選可以只睇其中一間。距離係直線距離。範圍大、車站多嗰陣載入同自動更新會慢啲，路線會逐批出。想睇其他地方，喺附近路線頁撳右上角「＋」位置圖示，人手輸入地區、街道或者車站名，揀咗就以嗰度為中心，選擇會儲存在呢部裝置；撳附近路線頁上面定位圖示用返手機定位。定位唔到（例如喺 WhatsApp 等 App 入面開連結，或者 Chrome 之前封鎖咗位置、唔再彈詢問）會自動開手動揀位置，輸入地區／街道／車站一樣出到附近同港鐵數據；找路線搜尋唔使定位都用得（站名搜尋搵到港鐵站，撳入去港鐵頁睇嗰站班次），路線搜尋未定位時由總站睇起。Chrome 唔彈權限詢問通常係記住咗之前嘅「封鎖」，要喺網址列鎖頭／調校圖示嘅「權限」入面改返「允許」，撳重新定位先會生效。
     車資：巴士／小巴按上車站分段計（hkbus.app 彙整營辦商分段車資，2026-12-15；嶼巴星期日及公眾假期按假期車資），路線詳情每站右邊顯示嗰站上車嘅車資；查唔到分段資料就標「全程」加運輸署「公共交通路線及收費資料」嘅全程車資（2026-12-08），中途站上車實際可能較平。落車拍卡短途分段（九巴區域計劃、城巴「上落拍卡」指定路線、793、B8，2026-12-15 核對）只喺路線詳情揀咗落車站而且成程喺分段範圍內先顯示分段價。九巴站頭拍卡機只設於指定車站：揀咗落車站會注明嗰站有冇拍卡機，冇就寫最近邊個站有（連距離），沿途有機嘅站亦標「有拍卡機」；城巴全部喺車上拍，落車前去車頭收費器再拍就得，唔使搵站頭機（73華富邨三站、971四站另有站頭回贈機，但車頭拍同樣得）。未包嘅路線唔會估價。揀咗落車站之後轉上車站，落車站會保留。港鐵清單唔顯示車資（去終點嘅價冇乜用），右邊改放月台牌；入路線詳情揀咗落車站，先顯示跟所揀落車站計嘅八達通成人車資（港鐵開放數據，機場快綫往機場／博覽館未有資料，查唔到就唔顯示車資）。實際收費以營辦商公布為準。
     </div>
@@ -647,15 +650,19 @@
    反向地理編碼換位置名，失敗就用最近港鐵站名；唔顯示座標數字），
    其他頁唔顯示定位。附近班次唔分
    車站：一張平排清單，揀 300 米就查晒 300 米內每個上車站、出晒
-   範圍內所有路線（500／1000 米一樣，預設 300 米），預設按路線號
+   範圍內所有路線（100／500／1000 米一樣，預設 300 米；100 米俾
+   車站太密嗰陣收窄用，嚴格跟足、唔自動擴大到 2000 米），預設按路線號
    排列，可改按最快到站或最近車站排（排序掣，未定位時收起）；
    每行站名下面加步行估算同下一班趕得切／要跑／趕唔切標示
    （按步行估算同到站時間判斷，趕唔切嗰班唔標紅）；同一路線
    同一方向幾個上車站只顯示最近嗰個
-   （最近嗰站冇即時班次而較遠嘅有，就顯示較遠嗰個）。查晒所有站
+   （最近嗰站冇即時班次而較遠嘅有，就顯示較遠嗰個）。尾站本身
+   只落客、唔做上車站（只刪尾站，尾二站照出）：入總站方向唔會
+   喺尾站出，範圍內有較早站就改用較早站。查晒所有站
    需時，請求有併發上限，路線逐批出並顯示載入進度；範圍大嗰陣
    自動更新間隔拉長。城巴接口要逐路線逐站查，改為逐條路線由最近
-   嘅站查起，查到兩個方向就停（最多查 3 個站），唔使查晒每個站
+   嘅站查起，查到兩個方向就停（最多查 3 個站，尾站答案唔計
+   方向、會查多個較早站），唔使查晒每個站
    每條線。更改目前定位只經右上角手動定位圖示（附近頁上方冇輸入框）：
    人手輸入地區、街道（OpenStreetMap 地點搜尋）或者車站名（冇地區快捷掣），
    揀咗就以嗰度為中心，用同一方法出範圍內所有路線；撳重新定位用返
@@ -951,8 +958,8 @@ function isHolidayFareDay(){
   holidayFareDayCache = {at:Date.now(),value:value};
   return value;
 }
-function sectionalFare(dep, stopId){
-  if (!SECTIONAL || !INDEX || !stopId) return null;
+function stopIndexOf(indexCo, stopId){
+  if (!INDEX || !stopId) return undefined;
   if (!STOP_INDEX){
     STOP_INDEX = {};
     Object.keys(INDEX.stops).forEach(function(co){
@@ -961,8 +968,12 @@ function sectionalFare(dep, stopId){
       STOP_INDEX[co] = map;
     });
   }
+  return STOP_INDEX[indexCo] ? STOP_INDEX[indexCo][stopId] : undefined;
+}
+function sectionalFare(dep, stopId){
+  if (!SECTIONAL || !INDEX || !stopId) return null;
   var indexCo = dep.co === "lwb" ? "kmb" : dep.co;
-  var stopIdx = STOP_INDEX[indexCo] ? STOP_INDEX[indexCo][stopId] : undefined;
+  var stopIdx = stopIndexOf(indexCo, stopId);
   if (stopIdx === undefined) return null;
   var keys = dep.co === "gmb"
     ? (dep.line ? ["gmb|" + dep.line + "|" + dep.route]
@@ -1004,6 +1015,82 @@ function sectionalFare(dep, stopId){
      the direction cannot be told apart, so do not guess a fare. */
   if (best.score === 0 && bestFares.length > 1) return null;
   return bestFares.length === 1 ? bestFares[0] : null;
+}
+/* Is this stop the final set-down stop itself for this departure's
+   direction — the terminus the bus is heading into, where nobody
+   boards? The nearby list used to show that row whenever the
+   terminus was the nearest stop in the radius. Only the terminus
+   itself goes: the stop before it （尾二站， next stop the terminus)
+   still shows. The sectional sequences are the evidence, and they
+   stop one short of the terminus — their last stop is the last
+   boarding stop, with a boarding fare from it — so a stop inside
+   the direction's sequence is never the terminus. The terminus
+   itself is absent from that sequence and is instead the first
+   stop of the opposite direction (or another bay of it, recognised
+   by the stop name matching the destination). A few Citybus
+   variants list the whole loop from the terminus back to itself;
+   their first stop is the terminus, not a boarding stop for that
+   destination, so that one occurrence does not count. Anything
+   the data cannot positively identify stays listed rather than
+   guessed away. */
+var terminusCache = {};
+function terminusNameMatch(stopName, dest){
+  var name = String(stopName == null ? "" : stopName).split(/[,，]/)[0];
+  var stopCore = destCore(name).replace(
+    /(巴士總站|小巴總站|公共運輸交匯處|運輸交匯處|總站)$/, "");
+  var stopFull = normName(name);
+  var core = destCore(dest), full = normName(dest);
+  if (!stopCore || !core) return false;
+  return stopCore === core ||
+    (core.length >= 2 && destCore(name).indexOf(core) !== -1) ||
+    (stopCore.length >= 2 && full.indexOf(stopCore) !== -1) ||
+    (full.length >= 2 && stopFull.indexOf(full) !== -1);
+}
+function isTerminusBoarding(dep, stopId){
+  if (!SECTIONAL || !INDEX || !stopId || dep.co === "mtr") return false;
+  var cacheKey = dep.co + "|" + (dep.line || "") + "|" + dep.route +
+    "|" + dep.dest + "|" + stopId;
+  if (cacheKey in terminusCache) return terminusCache[cacheKey];
+  var indexCo = dep.co === "lwb" ? "kmb" : dep.co;
+  var stopIdx = stopIndexOf(indexCo, stopId);
+  var result = false;
+  if (stopIdx !== undefined){
+    var keys = dep.co === "gmb"
+      ? (dep.line ? ["gmb|" + dep.line + "|" + dep.route]
+                  : ["HKI","KLN","NT"].map(function(r){
+                      return "gmb|" + r + "|" + dep.route; }))
+      : [indexCo + "|" + dep.route];
+    var variants = [];
+    keys.forEach(function(key){
+      (SECTIONAL.routes[key] || []).forEach(function(v){ variants.push(v); });
+    });
+    var dest = normName(dep.dest), core = destCore(dep.dest);
+    var directionKnown = false, boarding = false, originOfSome = false;
+    variants.forEach(function(variant){
+      var vDest = normName(variant[0]);
+      var score = vDest === dest ? 3
+        : (core && destCore(variant[0]) === core) ? 2
+        : (dest && (vDest.indexOf(dest) !== -1 ||
+                    dest.indexOf(vDest) !== -1)) ? 1 : 0;
+      if (variant[2].length && variant[2][0] === stopIdx)
+        originOfSome = true;
+      if (score === 0) return;
+      directionKnown = true;
+      for (var i = 0; i < variant[2].length; i++){
+        if (variant[2][i] !== stopIdx) continue;
+        /* Loop variant starting at its own destination: that first
+           occurrence is the set-down terminus, not boarding. */
+        if (i === 0 && terminusNameMatch(
+            INDEX.stops[indexCo][stopIdx][1], dep.dest)) continue;
+        boarding = true;
+      }
+    });
+    if (directionKnown && !boarding)
+      result = originOfSome || terminusNameMatch(
+        INDEX.stops[indexCo][stopIdx][1], dep.dest);
+  }
+  terminusCache[cacheKey] = result;
+  return result;
 }
 /* Fare label for a departure. Bus/minibus: the sectional fare from
    this boarding stop when it can be found; otherwise the TD full
@@ -1567,8 +1654,10 @@ function scheduleRenderBoards(){
 /* Citybus ETA is per stop + route, so checking every stop for every
    route inside the radius would be hundreds of requests in a dense
    area. Instead, per route: query its nearest stop inside the radius,
-   then the next nearest, until both directions have been seen (a
-   terminus stop answers for both at once) or 3 stops have been tried.
+   then the next nearest, until both directions have been seen at a
+   boarding stop or 3 stops have been tried (a terminus answer for
+   the direction ending there does not count, and earns an extra
+   attempt so the earlier boarding stop is still reached).
    Each answer becomes a small board for the flat list to merge.
    A direction with no live departure must still appear as a
    clock-icon row — infrequent routes (A28X at LOHAS Park) used to
@@ -1613,8 +1702,15 @@ function ctbRouteEnds(route){
 }
 function ctbRouteBoards(route, stops, seq, collect){
   var dests = {};
+  /* Normally at most 3 stops are tried. A terminus answer does not
+     count as finding that direction — nobody boards there — so it
+     earns one extra attempt, letting the search reach the earlier
+     boarding stop （尾二站 included) instead of stopping at the
+     terminus and losing the direction altogether. */
+  var maxAttempts = 3;
   function attempt(i){
-    if (i >= stops.length || i >= 3 || Object.keys(dests).length >= 2)
+    if (i >= stops.length || i >= maxAttempts ||
+        Object.keys(dests).length >= 2)
       return Promise.resolve();
     var cand = stops[i];
     return fetchJson("https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/" +
@@ -1624,7 +1720,11 @@ function ctbRouteBoards(route, stops, seq, collect){
           return {co:"ctb",route:asString(r.route),dest:asString(r.dest_tc),line:null,
             time:asString(r.eta)||null,remark:asString(r.rmk_tc)||null,platform:null};
         }).filter(function(r){ return r.route === route && r.dest; });
-        var deps = groupDepartures(rows);
+        var deps = groupDepartures(rows).filter(function(d){
+          if (!isTerminusBoarding(d, cand.stop[0])) return true;
+          if (maxAttempts < 6) maxAttempts++;
+          return false;
+        });
         deps.forEach(function(d){
           d.stopId = cand.stop[0];
           d.etas.forEach(function(e){ e.stopId = cand.stop[0]; });
@@ -1698,7 +1798,12 @@ function loadNearby(){
   });
   all.sort(function(a,b){ return a.distanceM - b.distanceM; });
   var inRadius = all.filter(function(c){ return c.distanceM <= radiusM; });
-  var expandedFlag = inRadius.length < 3;
+  /* A sparse radius auto-expands to 2000 m so the list is not
+     near-empty — except 100 m, which is picked precisely to narrow
+     a dense area down; expanding it would flood the list again, so
+     100 m is honoured strictly (no stop inside just shows the
+     empty note suggesting a wider range). */
+  var expandedFlag = radiusM > 100 && inRadius.length < 3;
   var effRadius = expandedFlag ? 2000 : radiusM;
   var pool = all.filter(function(c){ return c.distanceM <= effRadius; });
   var jobs = [];
@@ -2620,7 +2725,11 @@ function compareFlatRows(a, b){
 /* Merge every board inside the radius into one row per route +
    direction: the nearest boarding stop wins, except a nearer stop
    with no live departure gives way to a farther stop that has one
-   (the bus may already have passed the nearer stop). */
+   (the bus may already have passed the nearer stop). The final
+   set-down stop itself never counts as the boarding stop — only
+   that stop is dropped, the one before it still shows — so a
+   direction heading into its terminus uses an earlier stop in the
+   radius, or does not appear when only the terminus is in range. */
 function flattenNearbyRows(){
   var byKey = {};
   boards.forEach(function(board){
@@ -2628,6 +2737,7 @@ function flattenNearbyRows(){
       if (dep.co === "mtr") return; // MTR lives on its own tab
       if (filter !== "all" && dep.co !== filter) return;
       var stopId = dep.stopId || board.stopId;
+      if (isTerminusBoarding(dep, stopId)) return;
       var row = {dep:dep,stopId:stopId,stopName:board.name,
         distanceM:board.distanceM};
       var key = dep.co + "|" + dep.route + "|" + dep.dest + "|" +
