@@ -76,6 +76,12 @@
   body:not(.nearby-tab) .loc-sub{grid-column:1;grid-row:1;padding-left:0;align-self:center}
   body:not(.nearby-tab) #autoToggle{grid-column:2;grid-row:1;align-self:center}
   body:not(.nearby-tab) #refreshBtn{grid-column:3;grid-row:1}
+  /* Route-search page: no update row at all — the ad slot and the
+     search controls start at the very top. Refresh / auto-update
+     stay on the other pages; this page still refreshes on open
+     and on the auto timer, it just has no header row. */
+  body.route-tab .controls{display:none}
+  body.route-tab #page-route .ad-slot{margin-top:.25rem}
   .updated{font-size:.72rem;font-weight:400;color:var(--dim);white-space:nowrap}
   .icon-btn{width:2.25rem;height:2.25rem;min-height:2.25rem;border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgba(16,26,42,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .refresh-btn{height:2.25rem;min-height:2.25rem;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:0 .875rem;font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:.375rem;box-shadow:0 1px 2px rgba(16,26,42,.12);flex-shrink:0}
@@ -224,12 +230,12 @@
      on the bottom row. Keys that lead to no route are greyed out.
      Colours stay the user's own palette, not the screenshot's. */
   #page-route{max-width:42rem;margin:0 auto}
-  body.route-tab main{padding-bottom:calc(20rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.route-tab main{padding-bottom:calc(17.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .route-display-wrap{position:relative;margin-top:.5rem}
   .route-display-wrap input{
-    width:100%;height:4rem;border-radius:1.25rem;border:1px solid var(--border);
+    width:100%;height:3.5rem;border-radius:1.25rem;border:1px solid var(--border);
     background:var(--accent-soft);color:var(--text);padding:0 3rem;
-    font-size:2rem;font-weight:600;text-align:center;letter-spacing:.08em;outline:none;
+    font-size:1.7rem;font-weight:600;text-align:center;letter-spacing:.08em;outline:none;
   }
   .route-display-wrap input::placeholder{color:var(--dim);font-size:1.05rem;font-weight:500;letter-spacing:0}
   .route-display-wrap .search-clear{right:.5rem;width:2.5rem;height:2.5rem}
@@ -252,20 +258,20 @@
     width:min(100%,42rem);
     bottom:calc(3.625rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:var(--bg);border-top:1px solid var(--border);
-    padding:.5rem .625rem .625rem;
-    display:grid;grid-template-columns:3fr 1.15fr;gap:.5rem}
-  .keypad-digits{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
-  .keypad-letters{display:grid;gap:.5rem;grid-auto-rows:1fr}
-  .keypad button{height:3.25rem;min-height:3.25rem;border-radius:.9rem;
-    background:var(--surface);color:var(--text);font-size:1.5rem;font-weight:600;
+    padding:.375rem .625rem .5rem;
+    display:grid;grid-template-columns:3fr 1.15fr;gap:.375rem}
+  .keypad-digits{display:grid;grid-template-columns:repeat(3,1fr);gap:.375rem}
+  .keypad-letters{display:grid;gap:.375rem;grid-auto-rows:1fr}
+  .keypad button{height:2.75rem;min-height:2.75rem;border-radius:.8rem;
+    background:var(--surface);color:var(--text);font-size:1.25rem;font-weight:600;
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 1px 2px rgba(16,26,42,.1)}
   .keypad button:active{background:var(--accent-soft)}
   .keypad button[disabled]{background:var(--surface-2);color:var(--dim);
     box-shadow:none;cursor:default;opacity:.6}
   .keypad .key-action{color:var(--urgent)}
-  .keypad-letters button{height:auto;min-height:0;font-size:1.4rem}
-  .keypad-letters.many button{font-size:1.05rem;border-radius:.7rem}
+  .keypad-letters button{height:auto;min-height:0;font-size:1.2rem}
+  .keypad-letters.many button{font-size:.95rem;border-radius:.65rem}
   .keypad-letters .letters-empty{display:flex;align-items:center;justify-content:center;
     color:var(--dim);font-size:.85rem}
   @media print{.keypad{display:none}}
@@ -573,7 +579,7 @@
     <details class="footer-details">
     <summary>使用說明同資料來源</summary>
     <div class="footer-body" id="footerBody">
-    下面分四頁：附近路線（巴士同小巴）、常用路線、找路線、港鐵。到站時間來自九巴／龍運、城巴、嶼巴、專線小巴同港鐵官方即時資料；「原定班次」係按時間表推算。定位只喺附近路線頁（首頁）上面顯示你而家位置（位置名由 OpenStreetMap 按座標換算，換算唔到就顯示最近港鐵站），其他三頁唔顯示定位，頁頂只留資料更新時間、自動更新同更新掣一行。
+    下面分四頁：附近路線（巴士同小巴）、常用路線、找路線、港鐵。到站時間來自九巴／龍運、城巴、嶼巴、專線小巴同港鐵官方即時資料；「原定班次」係按時間表推算。定位只喺附近路線頁（首頁）上面顯示你而家位置（位置名由 OpenStreetMap 按座標換算，換算唔到就顯示最近港鐵站），其他三頁唔顯示定位；常用同港鐵頁頁頂只留資料更新時間、自動更新同更新掣一行，找路線頁連更新行都唔顯示，廣告同搜尋直接置頂。
     附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（500／1000 米一樣），預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站（冇即時班次嘅排最後）或者最近車站排列。每行站名下面加步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係「趕唔切」（嗰班唔再標紅，唔使白跑）。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個）。港鐵頁上面預留廣告位，下面獨立顯示最近嘅港鐵站（2 公里內最多三個，冇就顯示最近一個），每站一張卡，班次按月台號排列；想睇指定港鐵站，去找路線頁用站名搜尋撳入嚟，唔使改定位，睇完撳「睇返最近車站」返去最近站；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面），底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，可以按置頂次序（箭咀調位）、最快到站或者路線號排序，取消置頂之後有幾秒可以撳「復原」。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，頁頂顯示資料幾多秒前更新。
     撳任何一條路線會開路線詳情頁：按次序列出沿途車站，可以撳「Google 地圖睇路線」跳去 Google 地圖睇由上車站去落車站嘅公共交通路線，上車站會展開顯示下一班時間；展開入面可以揀落車站（港鐵可以揀全港任何港鐵站做終點，跨綫轉車都計埋車程、站數同車資），按上車站同落車站估算車程同坐幾多個站，有下一班時間就加埋預計到達鐘點（例如預計 14:05 到達；有營辦商到站時間就按嗰個推算，冇就按站距同停站時間估算，只供參考，唔係營辦商公布嘅車程）。亦可以切換方向、撳其他車站轉上車站同置頂。每行左邊係路線號同營辦商，中間上面行係往終點站、右邊係車資（港鐵行右邊改放月台牌，唔顯示車資），下面行係上車站名、右邊係距離（站名太長會縮短顯示，車資／月台同距離固定喺右邊，唔會俾遮住），右邊大字係首班仲有幾多分鐘到、下面加開車鐘點（例如 13:42開）、再下面細字係之後班次；右邊出時鐘圖示即係暫時冇即時班次。九巴（紅）同龍運（青）班次分開標示，附近頁篩選可以只睇其中一間。距離係直線距離。範圍大、車站多嗰陣載入同自動更新會慢啲，路線會逐批出。想睇其他地方，喺附近路線頁撳右上角「＋」位置圖示，人手輸入地區、街道或者車站名，揀咗就以嗰度為中心，選擇會儲存在呢部裝置；撳附近路線頁上面定位圖示用返手機定位。定位唔到（例如喺 WhatsApp 等 App 入面開連結，或者 Chrome 之前封鎖咗位置、唔再彈詢問）會自動開手動揀位置，輸入地區／街道／車站一樣出到附近同港鐵數據；找路線搜尋唔使定位都用得（站名搜尋搵到港鐵站，撳入去港鐵頁睇嗰站班次），路線搜尋未定位時由總站睇起。Chrome 唔彈權限詢問通常係記住咗之前嘅「封鎖」，要喺網址列鎖頭／調校圖示嘅「權限」入面改返「允許」，撳重新定位先會生效。
     車資：巴士／小巴按上車站分段計（hkbus.app 彙整營辦商分段車資，2026-12-15；嶼巴星期日及公眾假期按假期車資），路線詳情每站右邊顯示嗰站上車嘅車資；查唔到分段資料就標「全程」加運輸署「公共交通路線及收費資料」嘅全程車資（2026-12-08），中途站上車實際可能較平。落車拍卡短途分段（九巴區域計劃、城巴「上落拍卡」指定路線、793、B8，2026-12-15 核對）只喺路線詳情揀咗落車站而且成程喺分段範圍內先顯示分段價。九巴站頭拍卡機只設於指定車站：揀咗落車站會注明嗰站有冇拍卡機，冇就寫最近邊個站有（連距離），沿途有機嘅站亦標「有拍卡機」；城巴全部喺車上拍，落車前去車頭收費器再拍就得，唔使搵站頭機（73華富邨三站、971四站另有站頭回贈機，但車頭拍同樣得）。未包嘅路線唔會估價。揀咗落車站之後轉上車站，落車站會保留。港鐵清單唔顯示車資（去終點嘅價冇乜用），右邊改放月台牌；入路線詳情揀咗落車站，先顯示跟所揀落車站計嘅八達通成人車資（港鐵開放數據，機場快綫往機場／博覽館未有資料，查唔到就唔顯示車資）。實際收費以營辦商公布為準。
