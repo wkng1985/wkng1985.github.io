@@ -31,7 +31,7 @@
   button,input,select{font:inherit}
   button{cursor:pointer;border:0;background:none;color:inherit;min-height:2.25rem}
   .tnum{font-variant-numeric:tabular-nums}
-  main{max-width:42rem;margin:0 auto;padding:.5rem .625rem calc(6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  main{max-width:42rem;margin:0 auto;padding:.375rem .625rem calc(6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   @media(min-width:640px){main{padding-left:1rem;padding-right:1rem}}
   /* Header grid: location name with the manual / relocate / refresh
      buttons at the top right, and under them the location sub-line
@@ -40,19 +40,42 @@
      controls row, where it was left on its own before a location
      existed and squeezed the radius segment afterwards. Putting it
      in the header also matches what it does: it applies to every
-     tab, not just nearby. */
+     tab, not just nearby. The header and the nearby controls below
+     it are kept compact (slim second row, 2rem segment/filter
+     pills, tight gaps) so the first departure sits higher on the
+     home page; the manual / relocate / refresh buttons keep their
+     full 2.25rem tap height.
+     The location itself (name, sub-line, manual / relocate buttons
+     and the manual picker panel) shows only on the nearby home
+     page. On the other three pages the header collapses to one
+     slim row — data age on the left, auto-update and refresh on
+     the right — so the ad slots on favourites / route search / MTR sit higher; refresh stays because it (and the
+     auto toggle) applies to every tab. switchTab toggles the
+     nearby-tab class on body. */
   .controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;
-    align-items:center;column-gap:.5rem;row-gap:.3125rem}
+    align-items:center;column-gap:.4375rem;row-gap:.1875rem}
   .loc-label{grid-column:1;grid-row:1;display:flex;align-items:center;gap:.375rem;min-width:0}
   .loc-label>svg{color:var(--accent);flex-shrink:0}
   .loc-label .name{display:block;font-size:.98rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .loc-sub{grid-column:1;grid-row:2;display:block;font-size:.72rem;color:var(--dim);
+  .loc-sub{grid-column:1;grid-row:2;display:block;font-size:.72rem;line-height:1.25;color:var(--dim);
     overflow-wrap:anywhere;padding-left:calc(17px + .375rem)}
   #manualBtn{grid-column:2;grid-row:1}
   #locateBtn{grid-column:3;grid-row:1}
   #refreshBtn{grid-column:4;grid-row:1}
   #autoToggle{grid-column:2/-1;grid-row:2;justify-self:end;white-space:nowrap;
-    height:2rem;min-height:2rem;padding:.25rem .75rem;font-size:.82rem}
+    height:1.75rem;min-height:1.75rem;padding:.1875rem .6875rem;font-size:.8rem}
+  /* Off the home page: no location name / sub-line / manual /
+     relocate buttons / manual panel, and the remaining data-age +
+     auto-update + refresh collapse into a single row. */
+  body:not(.nearby-tab) .loc-label,
+  body:not(.nearby-tab) #manualBtn,
+  body:not(.nearby-tab) #locateBtn,
+  body:not(.nearby-tab) #locSub,
+  body:not(.nearby-tab) #manualWrap{display:none}
+  body:not(.nearby-tab) .controls{grid-template-columns:minmax(0,1fr) auto auto}
+  body:not(.nearby-tab) .loc-sub{grid-column:1;grid-row:1;padding-left:0;align-self:center}
+  body:not(.nearby-tab) #autoToggle{grid-column:2;grid-row:1;align-self:center}
+  body:not(.nearby-tab) #refreshBtn{grid-column:3;grid-row:1}
   .updated{font-size:.72rem;font-weight:400;color:var(--dim);white-space:nowrap}
   .icon-btn{width:2.25rem;height:2.25rem;min-height:2.25rem;border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgba(16,26,42,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .refresh-btn{height:2.25rem;min-height:2.25rem;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:0 .875rem;font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:.375rem;box-shadow:0 1px 2px rgba(16,26,42,.12);flex-shrink:0}
@@ -88,8 +111,8 @@
      width as the operator filters below, keeping all three rows
      aligned. */
   .chips-row{display:grid;grid-template-columns:auto minmax(0,1fr);
-    align-items:center;column-gap:.5rem;row-gap:.375rem}
-  .chips-row:has(.ctrl-wrap:not([hidden])){margin-top:.625rem}
+    align-items:center;column-gap:.5rem;row-gap:.3125rem}
+  .chips-row:has(.ctrl-wrap:not([hidden])){margin-top:.5rem}
   .ctrl-wrap{display:contents}
   .ctrl-wrap[hidden]{display:none}
   .ctrl-label{font-size:.875rem;font-weight:700;color:var(--dim);white-space:nowrap}
@@ -97,21 +120,21 @@
     padding-left:.375rem;padding-right:.375rem}
   @media(min-width:760px){.chips-row{max-width:36rem}}
   .seg{display:flex;overflow:hidden;border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgba(16,26,42,.08)}
-  .seg button{padding:.375rem .75rem;font-size:.875rem;font-weight:600;color:var(--dim)}
+  .seg button{padding:.3125rem .75rem;min-height:2rem;font-size:.875rem;font-weight:600;color:var(--dim)}
   .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
   .toggle{border-radius:999px;padding:.375rem .75rem;font-size:.875rem;font-weight:600;background:var(--surface);color:var(--dim);box-shadow:0 1px 2px rgba(16,26,42,.08)}
   .toggle[aria-pressed="true"]{background:var(--surface-2);color:var(--text)}
   /* Operator filters: six equal columns in one row, so the pills
      line up edge to edge instead of wrapping 5 + 1. Very narrow
      phones get two rows of three, still equal width. */
-  .filters{display:grid;grid-template-columns:repeat(6,1fr);gap:.3125rem;margin-top:.375rem}
-  .filters button{border-radius:999px;padding:.3125rem .125rem;font-size:.875rem;font-weight:600;background:var(--surface);color:var(--dim);box-shadow:0 1px 2px rgba(16,26,42,.08);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  .filters{display:grid;grid-template-columns:repeat(6,1fr);gap:.3125rem;margin-top:.3125rem}
+  .filters button{border-radius:999px;padding:.25rem .125rem;min-height:2rem;font-size:.875rem;font-weight:600;background:var(--surface);color:var(--dim);box-shadow:0 1px 2px rgba(16,26,42,.08);display:flex;align-items:center;justify-content:center;white-space:nowrap}
   .filters .dot{margin-right:.25rem}
   @media(max-width:359px){.filters{grid-template-columns:repeat(3,1fr)}}
   @media(min-width:760px){.filters{max-width:36rem}}
   .filters button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
   .dot{width:.625rem;height:.625rem;border-radius:999px;margin-right:.375rem;flex-shrink:0}
-  .boards{margin-top:.5rem;display:flex;flex-direction:column;gap:.5rem}
+  .boards{margin-top:.4375rem;display:flex;flex-direction:column;gap:.5rem}
   .rows>div+div{border-top:1px solid var(--border)}
   /* Reference layout, one dense row per route/direction: big route
      number with the operator name under it on the left, 往終點站 with
@@ -185,6 +208,8 @@
   .primary{margin-top:.75rem;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:.625rem 1.25rem;font-size:.9rem;font-weight:700}
   .expanded{padding:0 .25rem;font-size:.75rem;color:var(--dim)}
   .summary{padding:0 .25rem;font-size:.85rem;font-weight:600;color:var(--dim)}
+  .summary button{margin-left:.5rem;border-radius:999px;background:var(--surface-2);
+    color:var(--text);padding:.25rem .625rem;font-size:.8rem;font-weight:700;min-height:1.75rem}
   /* Nearby departures are one flat list (no station cards), sorted by
      route number; each row names its boarding stop and distance. */
   .flat-panel{padding:.25rem .625rem}
@@ -264,15 +289,17 @@
   .place-main .match-dest{display:block}
   .place-via{display:block;font-size:.8rem;color:var(--dim);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
-  /* The one ad slot, at the end of the route-search page under the
-     results (the keypad is pinned to the bottom, so this is the
-     lowest in-flow spot and never covers a departure). Height is
-     reserved up front — label plus a 100px box, the large mobile
-     banner / leaderboard size — so the real unit loading in later
-     does not push the page around. Until AdSense is approved and
-     the publisher/slot IDs are filled in (see initRouteAd), the
-     box stays an empty labelled placeholder and no ad script is
-     loaded at all. */
+  /* One ad slot at the top of the favourites, route-search and
+     MTR pages — not on the nearby home page, where riders land
+     checking the next departure against the clock. Height is reserved up front — label plus a
+     100px box, the large mobile banner / leaderboard size — so the
+     real unit loading in later does not push the page around, and
+     the .75rem gap above keeps it clear of the header buttons so
+     a tap meant for 更新 cannot land on the ad (the controls below
+     each slot keep their own top margin for the same reason).
+     Until AdSense is approved and the publisher/slot IDs are
+     filled in (see initAd), each box stays an empty labelled
+     placeholder and no ad script is loaded at all. */
   .ad-slot{margin-top:.75rem}
   .ad-label{display:block;font-size:.68rem;color:var(--dim);text-align:center;
     letter-spacing:.2em;margin-bottom:.25rem}
@@ -281,27 +308,6 @@
     background:var(--surface);display:flex;align-items:center;justify-content:center}
   .ad-box .ad-placeholder{font-size:.85rem;color:var(--dim)}
   .ad-box ins{display:block;width:100%;height:100px}
-  /* MTR tools: station-name search (no need to move the centre) and
-     destination-first journey panel. Inputs live outside #mtrWrap so
-     a refresh re-render never steals focus or clears typed text. */
-  .mtr-tools{margin-top:.625rem;padding:.75rem .875rem}
-  .mtr-tools .search-wrap{margin-top:.5rem}
-  .mtr-tools .search-wrap:first-child{margin-top:0}
-  .mtr-pick-results{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.5rem}
-  .mtr-pick-results[hidden]{display:none}
-  .mtr-pick-results button{border-radius:999px;background:var(--surface-2);
-    padding:.375rem .75rem;font-size:.9rem;font-weight:600}
-  .mtr-chosen{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.5rem}
-  .mtr-chosen[hidden]{display:none}
-  .mtr-chosen .chosen-chip{display:inline-flex;align-items:center;gap:.375rem;
-    border-radius:999px;background:var(--accent-soft);color:var(--text);
-    padding:.3125rem .375rem .3125rem .75rem;font-size:.875rem;font-weight:700}
-  .mtr-chosen .chosen-chip button{width:1.75rem;height:1.75rem;min-height:1.75rem;
-    border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--dim)}
-  .mtr-dest-panel{padding:.75rem .875rem}
-  .mtr-dest-panel .dest-title{font-size:1.05rem;font-weight:800}
-  .mtr-dest-panel p{margin:.25rem 0 0;font-size:.92rem;line-height:1.55}
-  .mtr-dest-panel .dest-next{font-size:1.05rem;font-weight:800}
   /* Favourites: sort switch plus up/down reorder in pin order. */
   .fav-sort-row{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem;margin:.125rem 0 .375rem}
   .fav-row{display:flex;align-items:center;gap:.25rem}
@@ -466,7 +472,7 @@
   }
 </style>
 <meta name="google-adsense-account" content="ca-pub-8754523757284880"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8754523757284880" crossorigin="anonymous"></script></head>
-<body>
+<body class="nearby-tab">
 <main>
   <div class="controls">
     <div class="loc-label">
@@ -513,9 +519,17 @@
 
   </section>
   <section class="page" id="page-fav" aria-label="常用路線" hidden>
+    <div class="ad-slot" id="favAdSlot" aria-label="廣告">
+      <span class="ad-label">廣告</span>
+      <div class="ad-box" id="favAdBox"><span class="ad-placeholder">廣告位</span></div>
+    </div>
     <div id="favWrap"></div>
   </section>
   <section class="page" id="page-route" aria-label="找路線" hidden>
+  <div class="ad-slot" id="routeAdSlot" aria-label="廣告">
+    <span class="ad-label">廣告</span>
+    <div class="ad-box" id="routeAdBox"><span class="ad-placeholder">廣告位</span></div>
+  </div>
   <div class="seg route-mode" role="group" aria-label="找路線方式" id="routeModeSeg">
     <button type="button" data-route-mode="number" aria-pressed="true">路線編號</button>
     <button type="button" data-route-mode="place" aria-pressed="false">站名／目的地</button>
@@ -534,25 +548,12 @@
     </button>
   </div>
   <div id="routeResults"></div>
-  <div class="ad-slot" id="routeAdSlot" aria-label="廣告">
-    <span class="ad-label">廣告</span>
-    <div class="ad-box" id="routeAdBox"><span class="ad-placeholder">廣告位</span></div>
-  </div>
   <div class="keypad" id="routeKeypad" aria-label="路線編號鍵盤"></div>
   </section>
   <section class="page" id="page-mtr" aria-label="港鐵" hidden>
-    <div class="panel mtr-tools">
-      <div class="search-wrap">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="search" id="mtrStationInput" placeholder="搜尋港鐵站名，唔使改定位" aria-label="搜尋港鐵站名" autocomplete="off" />
-      </div>
-      <div class="mtr-pick-results" id="mtrStationResults" hidden></div>
-      <div class="search-wrap">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-        <input type="search" id="mtrDestInput" placeholder="去邊站？輸入目的地站名" aria-label="輸入目的地港鐵站名" autocomplete="off" />
-      </div>
-      <div class="mtr-pick-results" id="mtrDestResults" hidden></div>
-      <div class="mtr-chosen" id="mtrChosen" hidden></div>
+    <div class="ad-slot" id="mtrAdSlot" aria-label="廣告">
+      <span class="ad-label">廣告</span>
+      <div class="ad-box" id="mtrAdBox"><span class="ad-placeholder">廣告位</span></div>
     </div>
     <div id="mtrWrap"></div>
   </section>
@@ -560,9 +561,9 @@
     <details class="footer-details">
     <summary>使用說明同資料來源</summary>
     <div class="footer-body" id="footerBody">
-    下面分四頁：附近路線（巴士同小巴）、常用路線、找路線、港鐵。到站時間來自九巴／龍運、城巴、嶼巴、專線小巴同港鐵官方即時資料；「原定班次」係按時間表推算。上面顯示你而家定位位置（位置名由 OpenStreetMap 按座標換算，換算唔到就顯示最近港鐵站）。
-    附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（500／1000 米一樣），預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站（冇即時班次嘅排最後）或者最近車站排列。每行站名下面加步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係「趕唔切」（嗰班唔再標紅，唔使白跑）。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個）。港鐵頁獨立顯示最近嘅港鐵站（2 公里內最多三個，冇就顯示最近一個），每站一張卡，班次按月台號排列；上面可以搜尋站名揀任何一個站睇，唔使改定位，亦可以輸入目的地站，面板即出啱方向下一班、月台、預計到達鐘點、轉車同車資；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面），底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，可以按置頂次序（箭咀調位）、最快到站或者路線號排序，取消置頂之後有幾秒可以撳「復原」。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，上面位置下面顯示資料幾多秒前更新。
-    撳任何一條路線會開路線詳情頁：按次序列出沿途車站，可以撳「Google 地圖睇路線」跳去 Google 地圖睇由上車站去落車站嘅公共交通路線，上車站會展開顯示下一班時間；展開入面可以揀落車站（港鐵可以揀全港任何港鐵站做終點，跨綫轉車都計埋車程、站數同車資），按上車站同落車站估算車程同坐幾多個站，有下一班時間就加埋預計到達鐘點（例如預計 14:05 到達；有營辦商到站時間就按嗰個推算，冇就按站距同停站時間估算，只供參考，唔係營辦商公布嘅車程）。亦可以切換方向、撳其他車站轉上車站同置頂。每行左邊係路線號同營辦商，中間上面行係往終點站、右邊係車資（港鐵行右邊改放月台牌，唔顯示車資），下面行係上車站名、右邊係距離（站名太長會縮短顯示，車資／月台同距離固定喺右邊，唔會俾遮住），右邊大字係首班仲有幾多分鐘到、下面加開車鐘點（例如 13:42開）、再下面細字係之後班次；右邊出時鐘圖示即係暫時冇即時班次。九巴（紅）同龍運（青）班次分開標示，附近頁篩選可以只睇其中一間。距離係直線距離。範圍大、車站多嗰陣載入同自動更新會慢啲，路線會逐批出。想睇其他地方，撳右上角「＋」位置圖示，人手輸入地區、街道或者車站名，揀咗就以嗰度為中心，選擇會儲存在呢部裝置；撳上面定位圖示用返手機定位。定位唔到（例如喺 WhatsApp 等 App 入面開連結，或者 Chrome 之前封鎖咗位置、唔再彈詢問）會自動開手動揀位置，輸入地區／街道／車站一樣出到附近同港鐵數據；找路線同港鐵站搜尋唔使定位都用得，路線搜尋未定位時由總站睇起。Chrome 唔彈權限詢問通常係記住咗之前嘅「封鎖」，要喺網址列鎖頭／調校圖示嘅「權限」入面改返「允許」，撳重新定位先會生效。
+    下面分四頁：附近路線（巴士同小巴）、常用路線、找路線、港鐵。到站時間來自九巴／龍運、城巴、嶼巴、專線小巴同港鐵官方即時資料；「原定班次」係按時間表推算。定位只喺附近路線頁（首頁）上面顯示你而家位置（位置名由 OpenStreetMap 按座標換算，換算唔到就顯示最近港鐵站），其他三頁唔顯示定位，頁頂只留資料更新時間、自動更新同更新掣一行。
+    附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（500／1000 米一樣），預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站（冇即時班次嘅排最後）或者最近車站排列。每行站名下面加步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係「趕唔切」（嗰班唔再標紅，唔使白跑）。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個）。港鐵頁上面預留廣告位，下面獨立顯示最近嘅港鐵站（2 公里內最多三個，冇就顯示最近一個），每站一張卡，班次按月台號排列；想睇指定港鐵站，去找路線頁用站名搜尋撳入嚟，唔使改定位，睇完撳「睇返最近車站」返去最近站；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面），底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，可以按置頂次序（箭咀調位）、最快到站或者路線號排序，取消置頂之後有幾秒可以撳「復原」。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，頁頂顯示資料幾多秒前更新。
+    撳任何一條路線會開路線詳情頁：按次序列出沿途車站，可以撳「Google 地圖睇路線」跳去 Google 地圖睇由上車站去落車站嘅公共交通路線，上車站會展開顯示下一班時間；展開入面可以揀落車站（港鐵可以揀全港任何港鐵站做終點，跨綫轉車都計埋車程、站數同車資），按上車站同落車站估算車程同坐幾多個站，有下一班時間就加埋預計到達鐘點（例如預計 14:05 到達；有營辦商到站時間就按嗰個推算，冇就按站距同停站時間估算，只供參考，唔係營辦商公布嘅車程）。亦可以切換方向、撳其他車站轉上車站同置頂。每行左邊係路線號同營辦商，中間上面行係往終點站、右邊係車資（港鐵行右邊改放月台牌，唔顯示車資），下面行係上車站名、右邊係距離（站名太長會縮短顯示，車資／月台同距離固定喺右邊，唔會俾遮住），右邊大字係首班仲有幾多分鐘到、下面加開車鐘點（例如 13:42開）、再下面細字係之後班次；右邊出時鐘圖示即係暫時冇即時班次。九巴（紅）同龍運（青）班次分開標示，附近頁篩選可以只睇其中一間。距離係直線距離。範圍大、車站多嗰陣載入同自動更新會慢啲，路線會逐批出。想睇其他地方，喺附近路線頁撳右上角「＋」位置圖示，人手輸入地區、街道或者車站名，揀咗就以嗰度為中心，選擇會儲存在呢部裝置；撳附近路線頁上面定位圖示用返手機定位。定位唔到（例如喺 WhatsApp 等 App 入面開連結，或者 Chrome 之前封鎖咗位置、唔再彈詢問）會自動開手動揀位置，輸入地區／街道／車站一樣出到附近同港鐵數據；找路線搜尋唔使定位都用得（站名搜尋搵到港鐵站，撳入去港鐵頁睇嗰站班次），路線搜尋未定位時由總站睇起。Chrome 唔彈權限詢問通常係記住咗之前嘅「封鎖」，要喺網址列鎖頭／調校圖示嘅「權限」入面改返「允許」，撳重新定位先會生效。
     車資：巴士／小巴按上車站分段計（hkbus.app 彙整營辦商分段車資，2026-12-15；嶼巴星期日及公眾假期按假期車資），路線詳情每站右邊顯示嗰站上車嘅車資；查唔到分段資料就標「全程」加運輸署「公共交通路線及收費資料」嘅全程車資（2026-12-08），中途站上車實際可能較平。落車拍卡短途分段（九巴區域計劃、城巴「上落拍卡」指定路線、793、B8，2026-12-15 核對）只喺路線詳情揀咗落車站而且成程喺分段範圍內先顯示分段價。九巴站頭拍卡機只設於指定車站：揀咗落車站會注明嗰站有冇拍卡機，冇就寫最近邊個站有（連距離），沿途有機嘅站亦標「有拍卡機」；城巴全部喺車上拍，落車前去車頭收費器再拍就得，唔使搵站頭機（73華富邨三站、971四站另有站頭回贈機，但車頭拍同樣得）。未包嘅路線唔會估價。揀咗落車站之後轉上車站，落車站會保留。港鐵清單唔顯示車資（去終點嘅價冇乜用），右邊改放月台牌；入路線詳情揀咗落車站，先顯示跟所揀落車站計嘅八達通成人車資（港鐵開放數據，機場快綫往機場／博覽館未有資料，查唔到就唔顯示車資）。實際收費以營辦商公布為準。
     </div>
     </details>
@@ -573,7 +574,7 @@
     定位：經你喺瀏覽器批准之後，本站先會讀取手機位置，用嚟搵附近車站同計算距離；座標會傳送去 OpenStreetMap 嘅地點服務換算位置名，你人手輸入地區／街道搜尋時，輸入嘅文字亦會傳去同一服務。本站唔會將你嘅位置上載或儲存喺任何伺服器。
     裝置儲存：你撳星置頂嘅常用路線、同人手揀定嘅位置中心，會儲存在你自己部裝置嘅瀏覽器（localStorage），唔會傳送出去；清除瀏覽器嘅網站資料即可刪除。
     第三方服務：到站時間直接向九巴／龍運、城巴、嶼巴、專線小巴同港鐵嘅官方即時數據接口讀取，呢啲請求會按一般網絡運作將你嘅 IP 位址等連線資料傳俾該等服務。路線詳情入面撳「Google 地圖睇路線」，會將上車站同落車站資料傳俾 Google 地圖，並受 Google 嘅私隱政策約束。
-    廣告同 cookie：本站目前冇追蹤分析工具。找路線頁底部預留咗一個廣告位；日後如加入 Google AdSense 廣告，Google 及其合作夥伴可能會使用 cookie，根據你以往瀏覽其他網站嘅紀錄提供個人化廣告，你可以喺 Google 廣告設定入面管理或停用個人化廣告，亦可以喺瀏覽器設定封鎖第三方 cookie。
+    廣告同 cookie：本站目前冇追蹤分析工具。常用路線、找路線同港鐵頁上方各預留咗一個廣告位；日後如加入 Google AdSense 廣告，Google 及其合作夥伴可能會使用 cookie，根據你以往瀏覽其他網站嘅紀錄提供個人化廣告，你可以喺 Google 廣告設定入面管理或停用個人化廣告，亦可以喺瀏覽器設定封鎖第三方 cookie。
     本政策最後更新：2026 年 12 月 15 日。
     </div>
     </details>
@@ -618,8 +619,9 @@
    官方即時數據讀取：九巴／龍運 data.etabus.gov.hk、城巴／嶼巴／港鐵
    rt.data.gov.hk、專線小巴 data.etagmb.gov.hk。車站座標同路線對照用
    assets/index.json（2026-12-15 建立），因為城巴／小巴／嶼巴冇完整
-   車站清單接口。頂部顯示而家定位位置（OpenStreetMap 反向地理編碼
-   換位置名，失敗就用最近港鐵站名；唔顯示座標數字）。附近班次唔分
+   車站清單接口。附近路線頁頂部顯示而家定位位置（OpenStreetMap
+   反向地理編碼換位置名，失敗就用最近港鐵站名；唔顯示座標數字），
+   其他頁唔顯示定位。附近班次唔分
    車站：一張平排清單，揀 300 米就查晒 300 米內每個上車站、出晒
    範圍內所有路線（500／1000 米一樣，預設 300 米），預設按路線號
    排列，可改按最快到站或最近車站排（排序掣，未定位時收起）；
@@ -658,8 +660,8 @@
    常用路線置頂儲存在訪客自己部裝置。定位唔到（包括內嵌框架／App 內
    瀏覽器即時拒絕、Chrome 記住之前封鎖唔再彈詢問）唔係死路：手動輸入
    位置面板會自動開，輸入地區／街道／車站做中心一樣出附近同港鐵數據，
-   記喺裝置，權限俾返會自動重新定位；找路線、港鐵站搜尋同常用路線
-   唔使定位都出到即時數據，路線搜尋未定位時由總站睇起。九巴／龍運共用站同接口，但接口每班車嘅
+   記喺裝置，權限俾返會自動重新定位；找路線（包括站名搜尋港鐵站）
+   同常用路線唔使定位都出到即時數據，路線搜尋未定位時由總站睇起。九巴／龍運共用站同接口，但接口每班車嘅
    co 欄一律回傳 KMB（龍運 E42 都係），唔可以靠佢分；營辦商改按
    龍運路線名單（LWB_ROUTES，來自運輸署車資表嘅龍運路線，另加
    博覽館散場 X 線）判定，標示、篩選、置頂全部一致。港鐵班次按月台號
@@ -679,7 +681,9 @@
    每行刪走重覆站名、距離同「港鐵」標示，只留綫路、往終點站、
    右邊月台牌、下一班分鐘同開車鐘點；清單唔顯示車資，入詳情
    揀咗落車站先計車資）。
-   頂部定位同更新掣四頁共用。班次行：左邊大字路線號、下方細字
+   頂部定位（位置名、手動／重新定位掣、手動揀位置面板）只喺
+   附近路線頁顯示，其他三頁頂部只留一行資料時間、自動更新同
+   更新掣。班次行：左邊大字路線號、下方細字
    營辦商名（九巴紅、城巴橙、龍運青、港鐵綫路色），中間上面行大字
    「往終點站」＋固定喺右邊嘅車資（港鐵行改放月台牌，唔出車資），
    下面行細字上車站名（太長會縮短）
@@ -787,8 +791,7 @@ var mtrBoards = [];       // nearest MTR station boards, nearest first
 var mtrMeta = null;       // {expanded,chosen} — no station within 2 km / picked station
 var mtrSeq = 0;
 var mtrState = "idle";    // idle|loading|ok
-var mtrStationCode = null; // station picked by name search, null = nearest
-var mtrDestCode = null;    // destination-first: where the user wants to go
+var mtrStationCode = null; // station picked from route-tab station search, null = nearest
 var routeMode = "number";  // number = keypad, place = station/destination search
 var stationSearchTimer = null;
 var recentRoutes = [];     // routes opened this session, newest first
@@ -1732,8 +1735,9 @@ function loadNearby(){
    single nearest station when none is that close, so the tab always
    shows the station you would actually walk to. */
 function loadMtr(){
-  /* A station picked by name search loads without any location —
-     checking another station never needs the centre moved. */
+  /* A station picked from the route tab's station search loads
+     without any location — checking another station never needs
+     the centre moved. */
   if (!INDEX || (loc.status !== "ok" && !mtrStationCode)){
     mtrBoards = []; mtrMeta = null; mtrState = "idle"; mtrKey = null;
     renderMtr();
@@ -2294,18 +2298,22 @@ function reclassifyOperators(){
   });
 }
 
-/* Data-age label next to the location: when the open page's data
-   was fetched and how many seconds ago, ticking every second, so
-   stale data is never mistaken for live. */
+/* Data-age label: next to the location sub-line on the home page,
+   on its own at the left of the slim header row on the other
+   pages. When the open page's data was fetched and how many
+   seconds ago, ticking every second, so stale data is never
+   mistaken for live. The leading separator only makes sense after
+   the location sub-line, so it drops off the home page. */
 function updateUpdatedAt(){
   var el = $("updatedAt");
   if (!el) return;
-  if (refreshing){ el.textContent = "· 更新緊…"; return; }
+  var sep = activeTab === "nearby" ? "· " : "";
+  if (refreshing){ el.textContent = sep + "更新緊…"; return; }
   if (!lastRefreshAt){ el.textContent = ""; return; }
   var ageS = Math.max(0, Math.round((Date.now() - lastRefreshAt) / 1000));
   var age = ageS < 60 ? ageS + "秒前"
     : Math.round(ageS / 60) + "分鐘前";
-  el.textContent = "· 更新 " +
+  el.textContent = sep + "更新 " +
     clockHKT(new Date(lastRefreshAt).toISOString()) + "（" + age + "）";
 }
 function renderActivePage(){
@@ -2632,8 +2640,9 @@ function flattenNearbyRows(){
 }
 
 /* No location is never a dead end: the manual-location panel opens
-   by itself on failure, and route search / MTR station search /
-   favourites all show live data without a centre. This panel says
+   by itself on failure, and route search (including picking an
+   MTR station by name there) / favourites all show live data
+   without a centre. This panel says
    so, and explains the two cases users actually hit — an in-app
    browser that blocks geolocation without asking, and Chrome
    remembering an earlier 「封鎖」 so it never asks again (tapping
@@ -2655,36 +2664,38 @@ function locFailHtml(context){
   }
   var body, buttons;
   if (context === "mtr"){
-    body = "<p>唔使定位都睇到港鐵：喺上面搜尋站名揀一個站，或者輸入目的地，班次即刻出。想睇最近嘅站，就喺上面手動輸入位置，或者重新定位。</p>";
+    body = "<p>想睇最近嘅站，撳「手動揀位置」去附近路線頁輸入位置，或者重新定位。唔使定位都睇到指定站：去找路線頁用站名搜尋，撳港鐵站名就出嗰站班次。</p>";
     buttons = '<button type="button" class="primary" data-action="manual-open">手動揀位置</button>' +
       '<button type="button" class="secondary" data-action="locate">重新定位</button>' +
       '<button type="button" class="secondary" data-action="goto-route">去找路線</button>';
   } else {
-    body = "<p>可以手動揀位置：輸入地區、街道或者車站做中心，附近路線同最近港鐵站即刻出到，唔使等定位權限。找路線同港鐵站搜尋唔使定位都用得。</p>" +
+    body = "<p>可以手動揀位置：輸入地區、街道或者車站做中心，附近路線同最近港鐵站即刻出到，唔使等定位權限。找路線搜尋唔使定位都用得，站名搜尋搵到港鐵站，撳入去睇嗰站班次。</p>" +
       (loc.status === "denied"
         ? "<p>如果你喺 WhatsApp、Facebook 等 App 入面開呢條連結，定位通常會被 App 擋住、唔會彈詢問。可以改用 Safari／Chrome 開，或者直接手動輸入位置。</p>"
         : "");
     buttons = '<button type="button" class="primary" data-action="manual-open">手動揀位置</button>' +
       '<button type="button" class="secondary" data-action="locate">重新定位</button>' +
       '<button type="button" class="secondary" data-action="goto-route">去找路線</button>' +
-      '<button type="button" class="secondary" data-action="goto-mtr">去港鐵揀站</button>';
+      '<button type="button" class="secondary" data-action="goto-mtr">去港鐵頁</button>';
   }
   return '<div class="panel empty"><p class="title">' + title + "</p>" +
     body +
     '<div class="btn-row">' + buttons + "</div>" +
     (context === "mtr" ? "" : steps) + "</div>";
 }
-/* While GPS is still trying, the page stays usable: manual centre,
-   route search and MTR station search all work without waiting. */
+/* While GPS is still trying, the page stays usable: manual centre
+   and route search (including MTR stations by name) work without
+   waiting. */
 function locatingHtml(context){
   if (context === "mtr")
     return '<div class="panel empty"><p class="title">定位緊，請允許使用你嘅位置…</p>' +
-      "<p>唔使等：喺上面搜尋站名揀一個站，班次即刻出。</p></div>";
+      "<p>唔使等：去找路線頁用站名搜尋，撳港鐵站名就出嗰站班次，唔使定位。</p>" +
+      '<div class="btn-row"><button type="button" class="secondary" data-action="goto-route">去找路線</button></div></div>';
   return '<div class="panel empty"><p class="title">定位緊，請允許使用你嘅位置…</p>' +
-    "<p>等緊期間唔使停：可以手動揀位置，或者去找路線／港鐵搜尋，一樣出到數據。</p>" +
+    "<p>等緊期間唔使停：可以手動揀位置，或者去找路線搜尋，一樣出到數據。</p>" +
     '<div class="btn-row"><button type="button" class="primary" data-action="manual-open">手動揀位置</button>' +
     '<button type="button" class="secondary" data-action="goto-route">去找路線</button>' +
-    '<button type="button" class="secondary" data-action="goto-mtr">去港鐵揀站</button></div></div>';
+    '<button type="button" class="secondary" data-action="goto-mtr">去港鐵頁</button></div></div>';
 }
 
 function renderBoards(){
@@ -2757,166 +2768,13 @@ function renderBoards(){
   el.innerHTML = html;
 }
 
-/* MTR station-name search: any station by name, without moving
-   the centre. Prefix matches first, then nearest. */
-function mtrStationMatches(query){
-  if (!INDEX) return [];
-  var q = query.replace(/\s+/g,"").replace(/站$/,"");
-  if (!q) return [];
-  return INDEX.stops.mtr.filter(function(stop){
-    return stop[1].indexOf(q) !== -1;
-  }).map(function(stop){
-    return {stop:stop,
-      distanceM: loc.status === "ok"
-        ? haversineM(loc.lat, loc.lng, stop[2], stop[3]) : null};
-  }).sort(function(a,b){
-    var pa = a.stop[1].indexOf(q) === 0 ? 0 : 1;
-    var pb = b.stop[1].indexOf(q) === 0 ? 0 : 1;
-    if (pa !== pb) return pa - pb;
-    if (a.stop[1].length !== b.stop[1].length)
-      return a.stop[1].length - b.stop[1].length;
-    return (a.distanceM === null ? Infinity : a.distanceM) -
-      (b.distanceM === null ? Infinity : b.distanceM);
-  }).slice(0,12);
-}
-function renderMtrPickResults(kind){
-  var input = $(kind === "dest" ? "mtrDestInput" : "mtrStationInput");
-  var el = $(kind === "dest" ? "mtrDestResults" : "mtrStationResults");
-  if (!input || !el) return;
-  var q = input.value.trim();
-  if (!q){ el.hidden = true; el.innerHTML = ""; return; }
-  var matches = mtrStationMatches(q);
-  el.hidden = false;
-  if (!matches.length){
-    el.innerHTML = '<span class="muted">搵唔到呢個站名</span>';
-    return;
-  }
-  el.innerHTML = matches.map(function(m){
-    var lines = (m.stop[4] || []).filter(function(c){ return MTR_LINES[c]; })
-      .map(function(c){ return MTR_LINES[c].name; }).join("／");
-    return '<button type="button" data-mtr-' + kind + '="' + esc(m.stop[0]) +
-      '" aria-label="' + (kind === "dest" ? "目的地 " : "查看 ") +
-      esc(m.stop[1]) + '站">' + esc(m.stop[1]) + "站" +
-      (lines ? ' <span class="muted">' + esc(lines) + "</span>" : "") +
-      "</button>";
-  }).join("");
-}
-/* Chosen station / destination chips under the search boxes. */
-function renderMtrChosen(){
-  var el = $("mtrChosen");
-  if (!el) return;
-  var chips = [];
-  function chip(label, code, action){
-    var st = code ? mtrStation(code) : null;
-    if (!st) return;
-    chips.push('<span class="chosen-chip">' + label + "：" + esc(st.name) +
-      '站<button type="button" data-action="' + action +
-      '" aria-label="清除' + label + '">' +
-      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
-      "</button></span>");
-  }
-  chip("上車站", mtrStationCode, "mtr-station-clear");
-  chip("目的地", mtrDestCode, "mtr-dest-clear");
-  el.hidden = chips.length === 0;
-  el.innerHTML = chips.join("");
-}
-/* Next train from the origin board that actually heads towards the
-   destination: same first line as the journey, terminus beyond the
-   next station in the right direction (branch sequences included). */
-function mtrNextTowards(board, journey){
-  if (!board || !journey || !journey.segments.length) return null;
-  var seg = journey.segments[0];
-  var walkFirst = seg.walk;
-  if (walkFirst) seg = journey.segments[1];
-  if (!seg || !seg.line) return null;
-  if (walkFirst) return {walkTo:seg.from,line:seg.line};
-  var best = null;
-  board.departures.forEach(function(dep){
-    if (dep.line !== seg.line || !dep.etas.length) return;
-    var destCode = null;
-    Object.keys(INDEX.mtrNames).forEach(function(code){
-      if (INDEX.mtrNames[code] === dep.dest) destCode = code;
-    });
-    if (!destCode) return;
-    var ok = (MTR_SEQUENCES[seg.line] || []).some(function(codes){
-      var iFrom = codes.indexOf(seg.from), iTo = codes.indexOf(seg.to);
-      var iDest = codes.indexOf(destCode);
-      if (iFrom < 0 || iTo < 0 || iDest < 0) return false;
-      return (iTo - iFrom) * (iDest - iFrom) > 0 &&
-        Math.abs(iDest - iFrom) >= Math.abs(iTo - iFrom);
-    });
-    if (!ok) return;
-    if (!best || dep.etas[0].time < best.dep.etas[0].time)
-      best = {dep:dep,line:seg.line};
-  });
-  return best;
-}
-/* Destination-first panel: pick where you are going and the panel
-   answers platform, next train, arrival clock, interchanges and
-   fare in one place, instead of scanning every platform row. */
-function mtrDestPanelHtml(ready){
-  if (!mtrDestCode) return "";
-  var dest = mtrStation(mtrDestCode);
-  if (!dest) return "";
-  var originCode = mtrStationCode ||
-    (ready.length ? ready[0].stopId : null);
-  var title = '<div class="dest-title">去' + esc(dest.name) + "站</div>";
-  if (!originCode)
-    return '<section class="panel mtr-dest-panel">' + title +
-      "<p>上面搜尋同揀一個上車站，或者開定位用最近車站，就會計到月台、到達時間同車資。</p></section>";
-  var origin = mtrStation(originCode);
-  if (originCode === mtrDestCode)
-    return '<section class="panel mtr-dest-panel">' + title +
-      "<p>上車站同目的地係同一站，唔使搭車。</p></section>";
-  var journey = mtrJourney(originCode, mtrDestCode);
-  if (!journey)
-    return '<section class="panel mtr-dest-panel">' + title +
-      "<p>暫時計唔到呢條路線。</p></section>";
-  var fare = fareLabel({co:"mtr",route:"",dest:dest.name,line:null}, originCode);
-  var board = ready.filter(function(b){ return b.stopId === originCode; })[0] || null;
-  var next = mtrNextTowards(board, journey);
-  var nextHtml = "";
-  if (next && next.walkTo){
-    var walkSt = mtrStation(next.walkTo);
-    nextHtml = '<p class="dest-next">先步行去' +
-      esc(walkSt ? walkSt.name : "") + "站轉" +
-      esc(MTR_LINES[next.line] ? MTR_LINES[next.line].name : "") + "</p>";
-  } else if (next && next.dep){
-    var eta = next.dep.etas[0];
-    var mins = minutesUntil(eta.time);
-    var platform = next.dep.platform || eta.platform;
-    nextHtml = '<p class="dest-next">下一班：' +
-      (mins < 1 ? "即將開出" : mins + "分鐘") + "（" +
-      esc(clockHKT(eta.time)) + "開" +
-      (platform ? "，" + esc(platform) + "號月台" : "") +
-      "，往" + esc(next.dep.dest) + "）· 預計 " +
-      esc(clockHKT(new Date(eta.time).getTime() + journey.mins * 60000)) +
-      " 到達</p>";
-  } else if (board) {
-    nextHtml = '<p class="dest-next">' +
-      esc(board.error || "暫時冇啱方向嘅即時班次") + "</p>";
-  }
-  var changeText = journey.changes || journey.walk
-    ? "轉 " + (journey.changes + (journey.walk ? 1 : 0)) + " 次" +
-      (journey.walk ? "（包括步行轉車）" : "") + "：" +
-      journey.lineNames.join(" → ")
-    : "直達（" + journey.lineNames.join(" → ") + "）";
-  return '<section class="panel mtr-dest-panel" aria-label="去' +
-    esc(dest.name) + '站">' + title + nextHtml +
-    "<p>由" + esc(origin ? origin.name : "") + "站出發 · 估算車程約 " +
-    journey.mins + " 分鐘 · 坐 " + journey.stops + " 個站 · " +
-    esc(changeText) +
-    (fare ? " · 車資 " + esc(fare) + "（八達通成人）" : "") +
-    "</p><p class=\"muted\">車程按站距、停站同轉車時間估算，只供參考。</p></section>";
-}
-
 function renderMtr(){
   var el = $("mtrWrap");
   if (!el) return;
   renderLocation();
-  /* A picked station (or destination) works without location, so
-     the locating/denied panels only show when neither is picked. */
-  if (!mtrStationCode && !mtrDestCode){
+  /* A picked station works without location, so the
+     locating/denied panels only show when none is picked. */
+  if (!mtrStationCode){
     if (loc.status === "locating"){
       el.innerHTML = locatingHtml("mtr");
       return;
@@ -2931,18 +2789,18 @@ function renderMtr(){
     return;
   }
   var ready = mtrBoards.filter(Boolean);
-  var panel = mtrDestPanelHtml(ready);
   if (ready.length === 0){
-    el.innerHTML = '<div class="mtr-wrap">' + panel +
+    el.innerHTML = '<div class="mtr-wrap">' +
       '<p class="panel empty">' +
       (mtrStationCode ? "搵緊呢個站嘅到站時間…"
         : loc.status === "ok" ? "搵緊最近嘅港鐵站同到站時間…"
-        : "上面搜尋站名，揀一個站睇到站時間。") + "</p></div>";
+        : "等緊定位；或者去找路線頁用站名搜尋，撳港鐵站名睇嗰站班次。") + "</p></div>";
     return;
   }
-  var html = '<div class="mtr-wrap">' + panel + '<p class="summary">' +
+  var html = '<div class="mtr-wrap">' + '<p class="summary">' +
     (mtrStationCode
-      ? "已揀車站，班次按月台號排列"
+      ? "已揀車站，班次按月台號排列" +
+        '<button type="button" data-action="mtr-station-clear">睇返最近車站</button>'
       : "最近港鐵站" + (ready.length > 1 ? "（" + ready.length + " 個）" : "") +
         "，班次按月台號排列" +
         (mtrMeta && mtrMeta.expanded ? " · 2 公里內冇港鐵站，顯示最近一個" : "")) +
@@ -2981,41 +2839,61 @@ function renderMtr(){
   el.innerHTML = html + "</div>";
 }
 
-/* Google AdSense: one manual unit only, at the end of the
-   route-search page (see .ad-slot) — no auto ads and no full-page
-   vignette, which would sit between a rider and the next bus.
-   Fill in the publisher ID (ca-pub-…) and the ad unit's slot ID
-   once the AdSense account is approved and the unit is created;
-   while either is empty the labelled placeholder stays and no
-   Google script is requested. The script loads lazily the first
-   time the route tab opens, so the nearby page riders land on
-   stays as fast as before. Site verification for AdSense review
-   is separate: use the ads.txt file at the domain root (for
-   GitHub Pages that means the <username>.github.io user-site
-   repo, not this project) or the verification meta tag in <head>. */
+/* Google AdSense: manual units only, one at the top of the
+   favourites, route-search and MTR pages (see .ad-slot) — no
+   auto ads, no full-page vignette, and none on the nearby home
+   page, where a rider lands checking the next departure against
+   the clock. Fill in the publisher ID (ca-pub-…) and the ad
+   units' slot IDs once the AdSense account is approved and the
+   units are created — one unit per placement so each can be
+   measured separately; if only one unit exists, fill
+   ADSENSE_SLOT and leave ADSENSE_SLOT_FAV / ADSENSE_SLOT_MTR
+   empty and the favourites slot reuses it. While the publisher ID
+   or the relevant slot ID is empty the labelled placeholder stays
+   and no Google script is requested. Each unit initialises lazily
+   the first time its tab opens (after the page is unhidden, so
+   AdSense can measure it), and the Google script itself loads
+   once, so the nearby page riders land on stays as fast as
+   before. Site verification for AdSense review is separate: use
+   the ads.txt file at the domain root (for GitHub Pages that
+   means the <username>.github.io user-site repo, not this
+   project) or the verification meta tag in <head>. */
 var ADSENSE_CLIENT = "";
-var ADSENSE_SLOT = "";
-var routeAdLoaded = false;
-function initRouteAd(){
-  if (routeAdLoaded || !ADSENSE_CLIENT || !ADSENSE_SLOT) return;
-  routeAdLoaded = true;
-  var box = $("routeAdBox");
+var ADSENSE_SLOT = "";      /* 找路線上方 */
+var ADSENSE_SLOT_FAV = "";  /* 常用路線上方；留空就用 ADSENSE_SLOT */
+var ADSENSE_SLOT_MTR = "";  /* 港鐵頁上方；留空就用 ADSENSE_SLOT */
+var adsInitialised = {};
+var adScriptState = "";     /* "" | "loading" | "loaded" */
+var adPushQueue = 0;
+function pushAd(){
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e){}
+}
+function initAd(key, boxId, slot){
+  slot = slot || ADSENSE_SLOT;
+  if (adsInitialised[key] || !ADSENSE_CLIENT || !slot) return;
+  var box = $(boxId);
   if (!box) return;
+  adsInitialised[key] = true;
   box.innerHTML = "";
   var ins = document.createElement("ins");
   ins.className = "adsbygoogle";
   ins.setAttribute("data-ad-client", ADSENSE_CLIENT);
-  ins.setAttribute("data-ad-slot", ADSENSE_SLOT);
+  ins.setAttribute("data-ad-slot", slot);
   ins.setAttribute("data-ad-format", "horizontal");
   ins.setAttribute("data-full-width-responsive", "false");
   box.appendChild(ins);
+  if (adScriptState === "loaded"){ pushAd(); return; }
+  adPushQueue++;
+  if (adScriptState === "loading") return;
+  adScriptState = "loading";
   var script = document.createElement("script");
   script.async = true;
   script.crossOrigin = "anonymous";
   script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
     encodeURIComponent(ADSENSE_CLIENT);
   script.onload = function(){
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e){}
+    adScriptState = "loaded";
+    while (adPushQueue > 0){ adPushQueue--; pushAd(); }
   };
   document.head.appendChild(script);
 }
@@ -3027,13 +2905,21 @@ function initRouteAd(){
 function switchTab(tab){
   if (detail) closeDetail();
   activeTab = tab;
+  /* Location header only on the nearby home page; other pages keep
+     the slim data-age / auto-update / refresh row (see .controls). */
+  document.body.classList.toggle("nearby-tab", tab === "nearby");
+  updateUpdatedAt();
   document.body.classList.toggle("route-tab", tab === "route");
   document.body.classList.toggle("route-place-tab",
     tab === "route" && routeMode === "place");
-  if (tab === "route"){ ensureRouteCatalog(); initRouteAd(); }
+  if (tab === "route") ensureRouteCatalog();
   ["nearby","fav","route","mtr"].forEach(function(key){
     $("page-" + key).hidden = key !== tab;
   });
+  /* Ads initialise after unhiding so AdSense measures a visible box. */
+  if (tab === "fav") initAd("fav", "favAdBox", ADSENSE_SLOT_FAV);
+  if (tab === "route") initAd("route", "routeAdBox", ADSENSE_SLOT);
+  if (tab === "mtr") initAd("mtr", "mtrAdBox", ADSENSE_SLOT_MTR);
   Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
     b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
   });
@@ -4975,11 +4861,14 @@ function openManualPicker(focus){
 }
 /* Location failed with no remembered manual centre: show the
    failure panel and open the manual picker straight away, so the
-   next thing on screen is a way to get data, not a dead end. */
+   next thing on screen is a way to get data, not a dead end. The
+   picker lives on the home page only, so if the failure lands
+   while another tab is open it does not interrupt that page; the
+   home page failure panel offers the picker when they return. */
 function failLocation(status){
   loc = {status:status};
   renderActivePage();
-  if (!manualOpen) openManualPicker(false);
+  if (!manualOpen && activeTab === "nearby") openManualPicker(false);
 }
 
 function locate(){
@@ -5065,9 +4954,11 @@ document.addEventListener("click", function(e){
   } else if (t.dataset.action === "goto-mtr"){
     manualOpen = false; renderManualPicker();
     switchTab("mtr");
-    var mtrInput = $("mtrStationInput");
-    if (mtrInput) mtrInput.focus();
   } else if (t.dataset.action === "manual-open"){
+    /* The manual picker is part of the home-page location header,
+       so opening it from another page (the MTR failure panel)
+       goes home first instead of opening a hidden panel. */
+    if (activeTab !== "nearby") switchTab("nearby");
     openManualPicker();
   } else if (t.dataset.action === "manual-close"){
     manualOpen = false; renderManualPicker();
@@ -5132,17 +5023,10 @@ document.addEventListener("click", function(e){
     undoUnpin();
   } else if (t.dataset.mtrStation){
     pickMtrStation(t.dataset.mtrStation);
-  } else if (t.dataset.mtrDest){
-    pickMtrDest(t.dataset.mtrDest);
   } else if (t.dataset.action === "mtr-station-clear"){
     mtrStationCode = null;
-    renderMtrChosen();
     tabStale.mtr = true;
     refreshAll();
-  } else if (t.dataset.action === "mtr-dest-clear"){
-    mtrDestCode = null;
-    renderMtrChosen();
-    renderMtr();
   }
 });
 $("locateBtn").addEventListener("click", locate);
@@ -5168,8 +5052,6 @@ document.addEventListener("input", function(e){
     if (stationSearchTimer) clearTimeout(stationSearchTimer);
     stationSearchTimer = setTimeout(renderStationSearch, 150);
   }
-  else if (e.target.id === "mtrStationInput") renderMtrPickResults("station");
-  else if (e.target.id === "mtrDestInput") renderMtrPickResults("dest");
 });
 $("stationClear").addEventListener("click", function(){
   $("stationInput").value = "";
@@ -5242,24 +5124,15 @@ function openRecent(index){
     selectRoute(r.route);
   }
 }
-/* Picking an MTR station by name (from the MTR tab search or a
-   station-search result on the route tab): show that station's
-   departures without moving the centre. */
+/* Picking an MTR station by name from a station-search result on
+   the route tab: show that station's departures on the MTR tab
+   without moving the centre. The summary line there carries a
+   「睇返最近車站」 button back to the nearest stations. */
 function pickMtrStation(code){
   mtrStationCode = code;
-  $("mtrStationInput").value = "";
-  renderMtrPickResults("station");
-  renderMtrChosen();
   tabStale.mtr = true;
   if (activeTab !== "mtr") switchTab("mtr");
   else refreshAll();
-}
-function pickMtrDest(code){
-  mtrDestCode = code;
-  $("mtrDestInput").value = "";
-  renderMtrPickResults("dest");
-  renderMtrChosen();
-  renderMtr();
 }
 /* One tap from the match list straight into the tapped direction's
    detail page: the row already names the direction, so there is no
