@@ -289,9 +289,11 @@
   .place-main .match-dest{display:block}
   .place-via{display:block;font-size:.8rem;color:var(--dim);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
-  /* One ad slot at the top of the favourites, route-search and
-     MTR pages — not on the nearby home page, where riders land
-     checking the next departure against the clock. Height is reserved up front — label plus a
+  /* One ad slot at the top of every page — nearby (below the
+     location header, above the range/sort rows), favourites,
+     route-search and MTR — plus one at the very top of the route
+     detail overlay, so bus and MTR route pages carry one too.
+     Height is reserved up front — label plus a
      100px box, the large mobile banner / leaderboard size — so the
      real unit loading in later does not push the page around, and
      the .75rem gap above keeps it clear of the header buttons so
@@ -308,6 +310,12 @@
     background:var(--surface);display:flex;align-items:center;justify-content:center}
   .ad-box .ad-placeholder{font-size:.85rem;color:var(--dim)}
   .ad-box ins{display:block;width:100%;height:100px}
+  /* Detail overlay slot sits outside .detail-inner (which is
+     re-rendered per route) so the loaded unit survives opening
+     another route; it scrolls away and the sticky head takes over.
+     The .75rem below it keeps the back button clear of the ad. */
+  .detail-ad{max-width:42rem;margin:0 auto;padding:.75rem .625rem .75rem}
+  @media(min-width:900px){.detail-ad{max-width:56rem}}
   /* Favourites: sort switch plus up/down reorder in pin order. */
   .fav-sort-row{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem;margin:.125rem 0 .375rem}
   .fav-row{display:flex;align-items:center;gap:.25rem}
@@ -495,6 +503,10 @@
   <div id="manualWrap"></div>
 
   <section class="page" id="page-nearby" aria-label="附近路線">
+  <div class="ad-slot" id="nearbyAdSlot" aria-label="廣告">
+    <span class="ad-label">廣告</span>
+    <div class="ad-box" id="nearbyAdBox"><span class="ad-placeholder">廣告位</span></div>
+  </div>
   <div class="chips-row">
     <span class="ctrl-wrap" id="radiusWrap" hidden>
       <span class="ctrl-label">範圍</span>
@@ -574,7 +586,7 @@
     定位：經你喺瀏覽器批准之後，本站先會讀取手機位置，用嚟搵附近車站同計算距離；座標會傳送去 OpenStreetMap 嘅地點服務換算位置名，你人手輸入地區／街道搜尋時，輸入嘅文字亦會傳去同一服務。本站唔會將你嘅位置上載或儲存喺任何伺服器。
     裝置儲存：你撳星置頂嘅常用路線、同人手揀定嘅位置中心，會儲存在你自己部裝置嘅瀏覽器（localStorage），唔會傳送出去；清除瀏覽器嘅網站資料即可刪除。
     第三方服務：到站時間直接向九巴／龍運、城巴、嶼巴、專線小巴同港鐵嘅官方即時數據接口讀取，呢啲請求會按一般網絡運作將你嘅 IP 位址等連線資料傳俾該等服務。路線詳情入面撳「Google 地圖睇路線」，會將上車站同落車站資料傳俾 Google 地圖，並受 Google 嘅私隱政策約束。
-    廣告同 cookie：本站目前冇追蹤分析工具。常用路線、找路線同港鐵頁上方各預留咗一個廣告位；日後如加入 Google AdSense 廣告，Google 及其合作夥伴可能會使用 cookie，根據你以往瀏覽其他網站嘅紀錄提供個人化廣告，你可以喺 Google 廣告設定入面管理或停用個人化廣告，亦可以喺瀏覽器設定封鎖第三方 cookie。
+    廣告同 cookie：本站目前冇追蹤分析工具。附近路線、常用路線、找路線、港鐵頁同路線詳情頁上方各預留咗一個廣告位；日後如加入 Google AdSense 廣告，Google 及其合作夥伴可能會使用 cookie，根據你以往瀏覽其他網站嘅紀錄提供個人化廣告，你可以喺 Google 廣告設定入面管理或停用個人化廣告，亦可以喺瀏覽器設定封鎖第三方 cookie。
     本政策最後更新：2026 年 12 月 15 日。
     </div>
     </details>
@@ -587,7 +599,13 @@
     </details>
   </footer>
 </main>
-<section class="detail" id="detail" aria-label="路線詳情" hidden><div class="detail-inner" id="detailInner"></div></section>
+<section class="detail" id="detail" aria-label="路線詳情" hidden>
+  <div class="ad-slot detail-ad" id="detailAdSlot" aria-label="廣告">
+    <span class="ad-label">廣告</span>
+    <div class="ad-box" id="detailAdBox"><span class="ad-placeholder">廣告位</span></div>
+  </div>
+  <div class="detail-inner" id="detailInner"></div>
+</section>
 <div class="undo-toast" id="undoToast" hidden role="status">
   <span id="undoText"></span>
   <button type="button" data-action="undo-unpin">復原</button>
@@ -2839,22 +2857,19 @@ function renderMtr(){
   el.innerHTML = html + "</div>";
 }
 
-/* Google AdSense: manual units only, one at the top of the
-   favourites, route-search and MTR pages (see .ad-slot) — no
-   auto ads, no full-page vignette, and none on the nearby home
-   page, where a rider lands checking the next departure against
-   the clock. Fill in the publisher ID (ca-pub-…) and the ad
-   units' slot IDs once the AdSense account is approved and the
+/* Google AdSense: manual units only, one at the top of every
+   page — nearby, favourites, route-search, MTR — plus one at the
+   top of the route detail overlay (see .ad-slot); no auto ads, no
+   full-page vignette. Fill in the publisher ID (ca-pub-…) and the
+   ad units' slot IDs once the AdSense account is approved and the
    units are created — one unit per placement so each can be
-   measured separately; if only one unit exists, fill
-   ADSENSE_SLOT and leave ADSENSE_SLOT_FAV / ADSENSE_SLOT_MTR
-   empty and the favourites slot reuses it. While the publisher ID
-   or the relevant slot ID is empty the labelled placeholder stays
-   and no Google script is requested. Each unit initialises lazily
-   the first time its tab opens (after the page is unhidden, so
-   AdSense can measure it), and the Google script itself loads
-   once, so the nearby page riders land on stays as fast as
-   before. Site verification for AdSense review is separate: use
+   measured separately; if only one unit exists, fill ADSENSE_SLOT
+   and leave the others empty and every slot reuses it. While the
+   publisher ID or the relevant slot ID is empty the labelled
+   placeholder stays and no Google script is requested. Each unit
+   initialises lazily the first time its page opens (after it is
+   unhidden, so AdSense can measure it), and the Google script
+   itself loads once. Site verification for AdSense review is separate: use
    the ads.txt file at the domain root (for GitHub Pages that
    means the <username>.github.io user-site repo, not this
    project) or the verification meta tag in <head>. */
@@ -2862,6 +2877,8 @@ var ADSENSE_CLIENT = "";
 var ADSENSE_SLOT = "";      /* 找路線上方 */
 var ADSENSE_SLOT_FAV = "";  /* 常用路線上方；留空就用 ADSENSE_SLOT */
 var ADSENSE_SLOT_MTR = "";  /* 港鐵頁上方；留空就用 ADSENSE_SLOT */
+var ADSENSE_SLOT_NEARBY = ""; /* 附近路線頁上方；留空就用 ADSENSE_SLOT */
+var ADSENSE_SLOT_DETAIL = ""; /* 路線詳情頁上方；留空就用 ADSENSE_SLOT */
 var adsInitialised = {};
 var adScriptState = "";     /* "" | "loading" | "loaded" */
 var adPushQueue = 0;
@@ -2917,6 +2934,7 @@ function switchTab(tab){
     $("page-" + key).hidden = key !== tab;
   });
   /* Ads initialise after unhiding so AdSense measures a visible box. */
+  if (tab === "nearby") initAd("nearby", "nearbyAdBox", ADSENSE_SLOT_NEARBY);
   if (tab === "fav") initAd("fav", "favAdBox", ADSENSE_SLOT_FAV);
   if (tab === "route") initAd("route", "routeAdBox", ADSENSE_SLOT);
   if (tab === "mtr") initAd("mtr", "mtrAdBox", ADSENSE_SLOT_MTR);
@@ -3710,6 +3728,7 @@ function openDetail(co, route, dest, stopId, stopName, line, fallbackOps){
     eta:null,etaKey:null,rideEta:null,routeEta:null};
   renderDetailSkeleton();
   $("detail").hidden = false;
+  initAd("detail", "detailAdBox", ADSENSE_SLOT_DETAIL);
   $("detail").scrollTop = 0;
   document.body.style.overflow = "hidden";
   var seq = detailSeq;
@@ -5234,6 +5253,9 @@ fetchJson("data:application/json;base64,eyJnZW5lcmF0ZWRBdCI6IjIwMjYtMTItMTUiLCJz
    instead of waiting for a doomed GPS request. Otherwise try GPS;
    locate() itself falls back to the manual centre on failure. */
 (function bootLocate(){
+  /* Nearby is the landing page and switchTab is not called for it,
+     so its ad initialises here (no-op until the IDs are filled). */
+  initAd("nearby", "nearbyAdBox", ADSENSE_SLOT_NEARBY);
   if (!("geolocation" in navigator)){ locate(); return; }
   watchPermission();
   if (navigator.permissions && navigator.permissions.query){
