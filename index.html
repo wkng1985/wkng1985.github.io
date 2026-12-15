@@ -174,6 +174,9 @@
      width. A long remark wraps inside the column instead of
      truncating. */
   .route-note{display:block;font-size:.75rem;line-height:1.3;font-weight:700;color:var(--warn);overflow-wrap:anywhere}
+  /* 「下游有車」is good news, not a warning: the downstream probe
+     found a bus, it just is not predicted at the boarding stop. */
+  .route-note.downstream{color:var(--ok)}
   .dep-main{display:block;flex:1;min-width:0}
   /* Top line: destination truncates, fare pinned at the right.
      Second line: boarding stop. On the nearby and favourites
@@ -652,7 +655,7 @@
     <summary>使用說明同資料來源</summary>
     <div class="footer-body" id="footerBody">
     下面分四頁：附近路線（巴士同小巴）、常用路線、找路線、港鐵。到站時間來自九巴／龍運、城巴、嶼巴、專線小巴同港鐵官方即時資料；「原定班次」係按時間表推算。附近、常用同港鐵頁頁頂都顯示定位位置（位置名由 OpenStreetMap 按座標換算，換算唔到就顯示最近港鐵站），右上角有手動揀位置、重新定位同更新掣，下面係資料更新時間同自動更新開關；找路線頁唔顯示呢行，廣告（啟用後）同搜尋直接置頂。
-    附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（100／500／1000 米一樣，車站太密嗰陣揀 100 米收窄，100 米唔會自動擴大範圍，範圍內冇站就揀返大啲），有即時班次嘅行先、冇班次（時鐘圖示）嘅沉底，兩組入面預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站或者最近車站排列（一樣冇班次沉底，組內先跟所揀排序）。每行第二行「上車」加站名佔晒中間闊度（長站名可以延伸，太長先縮短），下面一行係距離、步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係紅色「趕唔切」。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個）；尾站本身只落客、唔做上車站，入總站方向唔會喺尾站出，範圍內有較早站就用較早站，尾二站照常顯示。港鐵頁上面預留廣告位（未啟用廣告前唔顯示、唔佔位），下面獨立顯示最近嘅港鐵站（2 公里內最多三個，冇就顯示最近一個），每站一張卡，班次按月台號排列；想睇指定港鐵站，去找路線頁用站名搜尋撳入嚟，唔使改定位，睇完撳「睇返最近車站」返去最近站；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站（目的地字大啲）、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面），底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，每行排版跟附近路線頁一樣，左邊路線號同營辦商，中間上面「往終點站」同右邊車資（全程車資「全程」同金額同一行），再右邊係分鐘同右上角粒星，第二行「上車」加置頂嗰個上車站名佔晒中間闊度（長站名可以延伸，太長先縮短），第三行距離、步行約幾多分鐘同趕唔趕得切，頁頂星號「常用路線」標題同排序掣放同一行，排名按距離（上車站近嘅行先，同距離按路線號）或者路線號（同號按距離近嘅行先）排序，取消置頂之後有幾秒可以撳「復原」。附近頁嘅範圍、排序、營辦商篩選，常用頁排序同自動更新開關會記喺呢部裝置，下次開返跟返上次揀法。用手機定位嗰陣行路中心會自動跟住你移動（附近頁距離同步行估算即時更新，行遠咗會自動重新搵附近路線），手動揀定位置就唔會跟；喺常用、找路線或者港鐵頁嗰陣，定位只喺背景更新，唔會跳返附近頁或者打斷搜尋，新位置喺下次輸入、自動更新班次或者再開嗰頁嗰陣先反映。手機返回掣會先閂路線詳情、再返上一個分頁，唔會即刻離開網站。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，頁頂顯示資料幾多秒前更新。
+    附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（100／500／1000 米一樣，車站太密嗰陣揀 100 米收窄，100 米唔會自動擴大範圍，範圍內冇站就揀返大啲），有即時班次嘅行先、冇班次（時鐘圖示）嘅沉底，兩組入面預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站或者最近車站排列（一樣冇班次沉底，組內先跟所揀排序）。每行第二行「上車」加站名佔晒中間闊度（長站名可以延伸，太長先縮短），下面一行係距離、步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係紅色「趕唔切」。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個；範圍內全部冇即時班次嗰陣，會沿路線向下游查多幾站，下游有車就喺原本最近上車站嗰行標「下游有車」，上車站同距離唔變，唔會攞下游站取代上車站，亦唔會直接寫無班次；全部查晒冇先淨顯示時鐘圖示）；尾站本身只落客、唔做上車站，入總站方向唔會喺尾站出，範圍內有較早站就用較早站，尾二站照常顯示。港鐵頁上面預留廣告位（未啟用廣告前唔顯示、唔佔位），下面獨立顯示最近嘅港鐵站（2 公里內最多三個，冇就顯示最近一個），每站一張卡，班次按月台號排列；想睇指定港鐵站，去找路線頁用站名搜尋撳入嚟，唔使改定位，睇完撳「睇返最近車站」返去最近站；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站（目的地字大啲）、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面），底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，每行排版跟附近路線頁一樣，左邊路線號同營辦商，中間上面「往終點站」同右邊車資（全程車資「全程」同金額同一行），再右邊係分鐘同右上角粒星，第二行「上車」加置頂嗰個上車站名佔晒中間闊度（長站名可以延伸，太長先縮短），第三行距離、步行約幾多分鐘同趕唔趕得切，頁頂星號「常用路線」標題同排序掣放同一行，排名按距離（上車站近嘅行先，同距離按路線號）或者路線號（同號按距離近嘅行先）排序，取消置頂之後有幾秒可以撳「復原」。附近頁嘅範圍、排序、營辦商篩選，常用頁排序同自動更新開關會記喺呢部裝置，下次開返跟返上次揀法。用手機定位嗰陣行路中心會自動跟住你移動（附近頁距離同步行估算即時更新，行遠咗會自動重新搵附近路線），手動揀定位置就唔會跟；喺常用、找路線或者港鐵頁嗰陣，定位只喺背景更新，唔會跳返附近頁或者打斷搜尋，新位置喺下次輸入、自動更新班次或者再開嗰頁嗰陣先反映。手機返回掣會先閂路線詳情、再返上一個分頁，唔會即刻離開網站。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，頁頂顯示資料幾多秒前更新。
     撳任何一條路線會開路線詳情頁：按次序列出沿途車站，可以撳「Google 地圖睇路線」跳去 Google 地圖睇由上車站去落車站嘅公共交通路線，上車站會展開顯示下一班時間；展開入面可以揀落車站（港鐵可以揀全港任何港鐵站做終點，跨綫轉車都計埋車程、站數同車資），按上車站同落車站估算車程同坐幾多個站，有下一班時間就加埋預計到達鐘點（例如預計 14:05 到達；有營辦商到站時間就按嗰個推算，冇就按站距同停站時間估算，只供參考，唔係營辦商公布嘅車程）。亦可以切換方向、撳其他車站轉上車站，展開嗰格深灰色框右上角粒星置頂而家揀緊嗰站，展開區唔再獨佔一行置頂掣。每行左邊係路線號同營辦商，中間上面行係往終點站、右邊係車資（港鐵行右邊改放月台牌，唔顯示車資），第二行係上車站名（附近同常用頁第二行「上車」加站名佔晒中間闊度、長啲可以延伸，距離放第三行同步行估算一齊；站名太長會縮短顯示，車資／月台固定喺右邊，唔會俾遮住），右邊大字係首班仲有幾多分鐘到、下面加開車鐘點（例如 13:42開）、再下面細字係之後班次；右邊出時鐘圖示即係暫時冇即時班次。九巴（紅）同龍運（青）班次分開標示，附近頁篩選可以只睇其中一間。距離係直線距離。附近路線兩段式載入：最近嘅車站同路線先出第一屏，其餘按距離喺背景補齊，範圍內所有路線最終都會出齊；範圍大、車站多嗰陣補齊需時較耐，頁頂有載入進度。想睇其他地方，喺附近、常用或者港鐵頁頂撳右上角「＋」位置圖示，人手輸入地區、街道或者車站名，揀咗就以嗰度為中心，選擇會儲存在呢部裝置；撳頁頂定位圖示用返手機定位。定位唔到（例如喺 WhatsApp 等 App 入面開連結，或者 Chrome 之前封鎖咗位置、唔再彈詢問）會自動開手動揀位置，輸入地區／街道／車站一樣出到附近同港鐵數據；找路線搜尋唔使定位都用得（站名搜尋搵到港鐵站，撳入去港鐵頁睇嗰站班次），路線搜尋未定位時由總站睇起。Chrome 唔彈權限詢問通常係記住咗之前嘅「封鎖」，要喺網址列鎖頭／調校圖示嘅「權限」入面改返「允許」，撳重新定位先會生效。
     車資：巴士／小巴按上車站分段計（hkbus.app 彙整營辦商分段車資，2026-12-15；嶼巴星期日及公眾假期按假期車資），路線詳情每站右邊顯示嗰站上車嘅車資；查唔到分段資料就標「全程」加運輸署「公共交通路線及收費資料」嘅全程車資（2026-12-08），中途站上車實際可能較平。落車拍卡短途分段（九巴區域計劃、城巴「上落拍卡」指定路線、793、B8，2026-12-15 核對）只喺路線詳情揀咗落車站而且成程喺分段範圍內先顯示分段價。九巴站頭拍卡機只設於指定車站：揀咗落車站會注明嗰站有冇拍卡機，冇就寫最近邊個站有（連距離），沿途有機嘅站亦標「有拍卡機」；城巴全部喺車上拍，落車前去車頭收費器再拍就得，唔使搵站頭機（73華富邨三站、971四站另有站頭回贈機，但車頭拍同樣得）。未包嘅路線唔會估價。揀咗落車站之後轉上車站，落車站會保留。港鐵清單唔顯示車資（去終點嘅價冇乜用），右邊改放月台牌；入路線詳情揀咗落車站，先顯示跟所揀落車站計嘅八達通成人車資（港鐵開放數據，機場快綫往機場／博覽館未有資料，查唔到就唔顯示車資）。實際收費以營辦商公布為準。
     </div>
@@ -733,7 +736,7 @@
    先出第一屏，其餘背景按距離補齊（工作池併發上限，唔排長龍），
    顯示階段同載入進度，完整性不變；班次請求有 12 秒短快取兼
    合併同時重覆請求，開頁預載車站索引同預連接三個班次主機；
-   範圍大嗰陣自動更新間隔拉長。城巴接口要逐路線逐站查，改為逐條路線由最近
+   自動更新一分鐘一次。城巴接口要逐路線逐站查，改為逐條路線由最近
    嘅站查起，查到兩個方向就停（最多查 3 個站，尾站答案唔計
    方向、會查多個較早站），唔使查晒每個站
    每條線。更改目前定位只經右上角手動定位圖示（附近頁上方冇輸入框）：
@@ -1412,7 +1415,7 @@ function queueFetchJson(url){
    small location move, a terminus's bays). Within ETA_CACHE_TTL the
    answer — or the in-flight request itself — is reused instead of
    queueing a duplicate; after that the next ask goes back to the
-   operator, so auto-refresh (30 s) always sees fresh times. Failed
+   operator, so auto-refresh (60 s) always sees fresh times. Failed
    requests are never cached. Non-ETA data (index, fares, stop
    sequences) is not cached here. */
 var ETA_CACHE_TTL = 12000;
@@ -1474,7 +1477,11 @@ function groupDepartures(rows){
       if (r.remark && !dep.note) dep.note = r.remark;
     }
   });
-  var cutoff = Date.now() - 90000;
+  /* A bus whose predicted time has just passed is usually still
+     arriving (sparse routes run late), so keep it as 即將到站 for
+     a few minutes instead of dropping the row to 無班次 the moment
+     the prediction slips into the past. */
+  var cutoff = Date.now() - 300000;
   var deps = order.filter(function(d){
     d.etas = d.etas.filter(function(e){ return new Date(e.time).getTime() >= cutoff; });
     return d.etas.length > 0 || d.note !== null || d.noEta;
@@ -1769,12 +1776,18 @@ function pinnedFavourite(co, route, dest, stopId){
   var ids = {};
   if (cluster) cluster.members.forEach(function(s){ ids[s[0]] = true; });
   ids[stopId] = true;
+  /* Destination by core/containment, not exact wording: a pin stored
+     as 機場（經港珠澳大橋香港口岸） is the same direction as a live
+     row's 機場, and must light its star instead of inviting a
+     duplicate pin. Core matches win over containment matches. */
+  var contained = null;
   for (var i=0;i<favourites.length;i++){
     var f = favourites[i];
-    if (f.co === co && f.route === route && f.dest === dest && ids[f.stopId])
-      return f;
+    if (f.co !== co || f.route !== route || !ids[f.stopId]) continue;
+    if (sameDestCore(f.dest, dest)) return f;
+    if (!contained && destContained(f.dest, dest)) contained = f;
   }
-  return null;
+  return contained;
 }
 function isPinned(co, route, dest, stopId){
   return pinnedFavourite(co, route, dest, stopId) !== null;
@@ -1786,7 +1799,7 @@ function pruneDuplicatePins(){
   var seen = {}, out = [], changed = false;
   favourites.forEach(function(f){
     var cluster = clusterOf(f.co === "lwb" ? "kmb" : f.co, f.stopId);
-    var key = f.co + "|" + f.route + "|" + f.dest + "|" +
+    var key = f.co + "|" + f.route + "|" + (destCore(f.dest) || f.dest) + "|" +
       (cluster ? cluster.members[0][0] : f.stopId);
     if (seen[key]){ changed = true; return; }
     seen[key] = true; out.push(f);
@@ -1831,8 +1844,26 @@ function scheduleRenderBoards(){
    then the next nearest, until both directions have been seen at a
    boarding stop or 3 stops have been tried (a terminus answer for
    the direction ending there does not count, and earns an extra
-   attempt so the earlier boarding stop is still reached).
-   Each answer becomes a small board for the flat list to merge.
+   attempt so the earlier boarding stop is still reached). If a
+   direction is still missing after that, it is NOT assumed to have
+   no departures: the nearest stops can all belong to the other
+   direction, or return empty on a sparse route near its terminus
+   (A28 at LOHAS Park showed 無班次 while a slightly farther stop
+   had live ETAs). So the missing direction's remaining in-radius
+   boarding stops are then queried, nearest first, until it is
+   found or every one has been checked. If it is still missing,
+   the search continues downstream along the direction's own stop
+   sequence (bounded: 10 stops, 2.5 km), because on a sparse route
+   near its terminus every in-radius stop can return empty while
+   the bus is already predicted downstream (A28 at 領都）. That
+   downstream probe only marks the row 「下游有車」: the boarding
+   stop stays the nearest in-radius stop, with its own name and
+   distance — a downstream stop kilometres away (796X reaching
+   調景嶺站， 2.4 km off) must never take its place, and the
+   downstream ETA is not shown as if it were the boarding stop's.
+   Only after that may the direction be shown as having no
+   departure. Each in-radius answer becomes a small board for
+   the flat list to merge.
    A direction with no live departure must still appear as a
    clock-icon row — infrequent routes (A28X at LOHAS Park) used to
    vanish entirely whenever the ETA feed returned an empty list.
@@ -1861,9 +1892,16 @@ function ctbRouteEnds(route){
          transient error cannot hide the route for the whole session.
          (A genuinely empty direction, like A28X inbound, is an empty
          list, not a failure, and stays cached.) */
-      if (!data || pair[1][0] === null || pair[1][1] === null)
+      if (!data || pair[1][0] === null || pair[1][1] === null){
         delete ctbDirCache[route];
-      if (!data || !data.route) return ends;
+        /* Marked so the caller knows a direction may be missing
+           from ends because its lookup failed, not because the
+           route genuinely has only one direction — the missing
+           direction then gets an untargeted scan instead of being
+           silently treated as checked. */
+        ends.incomplete = true;
+      }
+      if (!data || !data.route){ ends.incomplete = true; return ends; }
       [["outbound", asString(data.dest_tc)], ["inbound", asString(data.orig_tc)]]
         .forEach(function(item, i){
           if (item[1] && pair[1][i] && pair[1][i].length)
@@ -1875,18 +1913,33 @@ function ctbRouteEnds(route){
   return ctbDirCache[route];
 }
 function ctbRouteBoards(route, stops, seq, collect){
+  /* dests is keyed by destination core, so two wording variants of
+     the same direction cannot masquerade as both directions and
+     stop the search before the other direction is ever queried. */
   var dests = {};
-  /* Normally at most 3 stops are tried. A terminus answer does not
-     count as finding that direction — nobody boards there — so it
-     earns one extra attempt, letting the search reach the earlier
-     boarding stop （尾二站 included) instead of stopping at the
-     terminus and losing the direction altogether. */
+  var tried = {};
+  /* Directions the downstream probe found a bus for, keyed by
+     destination core. This only earns the row a 「下游有車」
+     mark (see the clock row below) — it does not count as
+     finding the direction at a boarding stop, so dests stays
+     unset and the nearest in-radius stop remains the row's
+     boarding stop. */
+  var downstream = {};
+  /* Normally at most 3 stops are tried first. A terminus answer
+     does not count as finding that direction — nobody boards
+     there — so it earns one extra attempt, letting the search
+     reach the earlier boarding stop （尾二站 included) instead of
+     stopping at the terminus and losing the direction altogether. */
   var maxAttempts = 3;
-  function attempt(i){
-    if (i >= stops.length || i >= maxAttempts ||
-        Object.keys(dests).length >= 2)
-      return Promise.resolve();
-    var cand = stops[i];
+  /* probeCore is set only for the downstream supplementary check:
+     the answer is never collected as a board (that would put the
+     far downstream stop in the list as the boarding stop) and
+     never marks the direction found — it only records
+     downstream[probeCore] when that direction has a live bus
+     there. Probe stops are not marked tried either, so the other
+     direction's own probe can still ask the same stop. */
+  function queryStop(cand, probeCore){
+    if (!probeCore) tried[cand.stop[0]] = true;
     return fetchJson("https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/" +
       encodeURIComponent(cand.stop[0]) + "/" + encodeURIComponent(route))
       .then(function(json){
@@ -1896,47 +1949,151 @@ function ctbRouteBoards(route, stops, seq, collect){
         }).filter(function(r){ return r.route === route && r.dest; });
         var deps = groupDepartures(rows).filter(function(d){
           if (!isTerminusBoarding(d, cand.stop[0])) return true;
-          if (maxAttempts < 6) maxAttempts++;
+          if (!probeCore && maxAttempts < 6) maxAttempts++;
           return false;
         });
         deps.forEach(function(d){
           d.stopId = cand.stop[0];
           d.etas.forEach(function(e){ e.stopId = cand.stop[0]; });
-          dests[d.dest] = true;
+          if (!d.etas.length) return;
+          if (probeCore){
+            /* Supplementary check only: note that this direction
+               has a bus downstream; collect nothing, replace
+               nothing. */
+            if ((destCore(d.dest) || d.dest) === probeCore)
+              downstream[probeCore] = true;
+          } else {
+            /* Only a live departure counts as finding the
+               direction: a no-ETA placeholder row at this stop
+               must not stop the search before a farther stop
+               that has the bus. */
+            dests[destCore(d.dest) || d.dest] = true;
+          }
         });
-        if (seq === nearbySeq && deps.length)
+        if (!probeCore && seq === nearbySeq && deps.length)
           collect({co:"ctb",stopId:cand.stop[0],name:cand.stop[1],
             distanceM:Math.round(cand.distanceM),departures:deps,error:null});
       }, function(){
-        if (seq === nearbySeq)
+        if (!probeCore && seq === nearbySeq)
           collect({co:"ctb",stopId:cand.stop[0],name:cand.stop[1],
             distanceM:Math.round(cand.distanceM),departures:[],
             error:"暫時攞唔到到站資料"});
-      })
-      .then(function(){ return attempt(i + 1); });
+      });
+  }
+  function attempt(i){
+    if (i >= stops.length || i >= maxAttempts ||
+        Object.keys(dests).length >= 2)
+      return Promise.resolve();
+    return queryStop(stops[i]).then(function(){ return attempt(i + 1); });
+  }
+  /* Second pass for a direction the first pass never saw: query
+     its untried boarding stops nearest-first until that direction
+     answers or the list runs out. An empty answer at one stop is
+     not proof the direction has no bus — on a sparse route the
+     next bus may only be predicted at a farther stop — so the
+     scan does not stop at the first empty reply. With core null
+     (direction data unavailable) it scans every untried stop
+     until both directions have been seen. */
+  function attemptCandidates(list, core, probe){
+    function next(j){
+      if (j >= list.length) return Promise.resolve();
+      if (core ? (dests[core] || downstream[core])
+               : Object.keys(dests).length >= 2)
+        return Promise.resolve();
+      if (tried[list[j].stop[0]]) return next(j + 1);
+      return queryStop(list[j], probe ? core : null)
+        .then(function(){ return next(j + 1); });
+    }
+    return next(0);
   }
   return attempt(0).then(function(){
     if (Object.keys(dests).length >= 2) return;
     return ctbRouteEnds(route).then(function(ends){
-      if (seq !== nearbySeq) return;
-      var seen = Object.keys(dests).map(function(d){ return destCore(d); });
+      var chain = Promise.resolve();
       ends.forEach(function(end){
-        if (seen.indexOf(destCore(end.dest)) !== -1) return;
-        /* stops is distance-sorted: first match is the nearest
-           boarding stop for this direction inside the radius. The
-           direction's final stop is set-down only, so it does not
-           count as a boarding stop. */
-        var cand = null;
-        for (var i = 0; i < stops.length; i++){
-          var idx = end.stopIds.indexOf(stops[i].stop[0]);
-          if (idx !== -1 && idx < end.stopIds.length - 1){ cand = stops[i]; break; }
-        }
-        if (!cand) return;
-        collect({co:"ctb",stopId:cand.stop[0],name:cand.stop[1],
-          distanceM:Math.round(cand.distanceM),
-          departures:[{co:"ctb",route:route,dest:end.dest,line:null,note:null,
-            etas:[],platform:null,stopId:cand.stop[0]}],
-          error:null});
+        chain = chain.then(function(){
+          var core = destCore(end.dest);
+          if (dests[core]) return;
+          /* stops is distance-sorted, so this list is the missing
+             direction's in-radius boarding stops nearest-first;
+             its final stop is set-down only and excluded. */
+          var list = stops.filter(function(cand){
+            var idx = end.stopIds.indexOf(cand.stop[0]);
+            return idx !== -1 && idx < end.stopIds.length - 1;
+          });
+          return attemptCandidates(list, core).then(function(){
+            if (dests[core] || !list.length ||
+                loc.status !== "ok") return;
+            /* Still nothing inside the radius. On a sparse route
+               near its terminus the feed can be empty at every
+               in-radius stop while the bus is already predicted
+               downstream (A28 at 領都： 領都／首都 returned only
+               the inbound direction; verified 2026-12-15 21:10 the
+               airport bus first appeared at 怡心園， 3.8 km away —
+               past the bound below, and already past 領都， so the
+               clock row is then the truthful answer and the detail
+               must not borrow the inbound bus to contradict it).
+               Keep walking the direction's
+               own stop sequence downstream from the in-radius
+               boarding stops — bounded, so a direction whose
+               service has ended does not scan the whole route.
+               Finding a bus there only marks the row 「下游有車」
+               (the clock row below, at the nearest in-radius
+               boarding stop): the downstream stop never becomes
+               the boarding stop, however far away it is (796X
+               used to surface at 調景嶺站， 2.4 km off, this way).
+               Only then, with the downstream stops checked too,
+               may the plain clock row be shown. */
+            var startIdx = Math.min.apply(null, list.map(function(cand){
+              return end.stopIds.indexOf(cand.stop[0]);
+            }));
+            var down = [];
+            for (var i = startIdx + 1;
+                 i < end.stopIds.length - 1 && i <= startIdx + 10; i++){
+              var stop = findStop("ctb", end.stopIds[i]);
+              if (!stop) continue;
+              var d = haversineM(loc.lat, loc.lng, stop[2], stop[3]);
+              if (d > 2500) continue;
+              down.push({stop:stop, distanceM:d});
+            }
+            return attemptCandidates(down, core, true);
+          });
+        });
+      });
+      if (ends.incomplete)
+        /* A direction lookup failed, so a missing direction cannot
+           be targeted by stop sequence; scan every untried stop
+           in the radius rather than declaring it departure-less
+           unchecked. */
+        chain = chain.then(function(){
+          return attemptCandidates(stops, null);
+        });
+      return chain.then(function(){
+        if (seq !== nearbySeq) return;
+        var seen = Object.keys(dests);
+        ends.forEach(function(end){
+          if (seen.indexOf(destCore(end.dest)) !== -1) return;
+          /* First match is the nearest boarding stop for this
+             direction inside the radius; the direction's final
+             stop is set-down only, so it does not count. By now
+             every such stop has been queried and returned empty,
+             so the clock row is earned, not assumed. */
+          var cand = null;
+          for (var i = 0; i < stops.length; i++){
+            var idx = end.stopIds.indexOf(stops[i].stop[0]);
+            if (idx !== -1 && idx < end.stopIds.length - 1){ cand = stops[i]; break; }
+          }
+          if (!cand) return;
+          /* The row stays at this nearest in-radius boarding
+             stop either way; a bus found only downstream earns
+             the 「下游有車」mark instead of 無班次， nothing more. */
+          collect({co:"ctb",stopId:cand.stop[0],name:cand.stop[1],
+            distanceM:Math.round(cand.distanceM),
+            departures:[{co:"ctb",route:route,dest:end.dest,line:null,
+              note:downstream[destCore(end.dest)] ? "下游有車" : null,
+              etas:[],platform:null,stopId:cand.stop[0]}],
+            error:null});
+        });
       });
     });
   });
@@ -2164,9 +2321,19 @@ function loadFavouritesBoards(){
     /* Whole merged station, so a pin made at one bay still shows the
        route's buses from the terminus's other bays. */
     return clusterBoard(cluster, null).then(function(board){
+      /* Destination by core/containment, not exact wording: a pin
+         stored from a clock row as 機場（經港珠澳大橋香港口岸）
+         must match the live feed's 機場, or 常用路線 says 冇班次
+         while the bus is right there in the detail. Core matches
+         are preferred; containment only fills in when none exist. */
+      var mine = board.departures.filter(function(d){
+        return d.co === fav.co && d.route === fav.route;
+      });
+      var matches = mine.filter(function(d){ return sameDestCore(d.dest, fav.dest); });
+      if (!matches.length)
+        matches = mine.filter(function(d){ return destContained(d.dest, fav.dest); });
       var dep = null;
-      board.departures.forEach(function(d){
-        if (d.co !== fav.co || d.route !== fav.route || d.dest !== fav.dest) return;
+      matches.forEach(function(d){
         /* A pinned MTR destination may now have one row per platform;
            the pin means the route, so show whichever platform's train
            comes first. */
@@ -2816,8 +2983,9 @@ function depRowHtml(dep, stopId, stopName, pinned, opts){
   var note = (first && first.remark) ? first.remark
     : !first ? (dep.note || "暫時冇班次") : "";
   var noteHtml = note
-    ? '<span class="route-note" title="' + esc(note) + '">' +
-      esc(note) + "</span>"
+    ? '<span class="route-note' +
+      (note === "下游有車" ? " downstream" : "") +
+      '" title="' + esc(note) + '">' + esc(note) + "</span>"
     : "";
   var stopText = opts.mtrCard ? "" : (stopName || "");
   var farePrefix = fare && fare.indexOf("全程 ") === 0 ? "全程" : null;
@@ -2896,7 +3064,10 @@ function depRowHtml(dep, stopId, stopName, pinned, opts){
       clockHtml + restHtml + "</span>";
   } else {
     etaHtml = '<span class="eta-box"><span class="eta-clock-icon" role="img" ' +
-      'aria-label="暫時冇即時班次">' + clockSvg() + "</span></span>";
+      'aria-label="' +
+      (note === "下游有車" ? "下游有車，上車站暫時冇即時班次"
+                           : "暫時冇即時班次") +
+      '">' + clockSvg() + "</span></span>";
   }
   var color = operatorColor(dep);
   var starHtml = opts.hideStar ? "" :
@@ -3018,7 +3189,13 @@ function flattenNearbyRows(){
         stopId);
       var row = {dep:dep,stopId:stopId,stopName:board.name,
         distanceM:freshDist === null ? board.distanceM : freshDist};
-      var key = dep.co + "|" + dep.route + "|" + dep.dest + "|" +
+      /* Keyed by destination core, not the exact wording: the
+         clock row's 機場（經港珠澳大橋香港口岸） and a live row's
+         機場 are the same direction and must merge (live wins
+         below), not sit in the list as two rows, one of them
+         saying 無班次. */
+      var key = dep.co + "|" + dep.route + "|" +
+        (destCore(dep.dest) || dep.dest) + "|" +
         (dep.line || "") + "|" +
         (dep.co === "mtr" ? (dep.platform || "") : "");
       var cur = byKey[key];
@@ -3026,6 +3203,14 @@ function flattenNearbyRows(){
       var rowEta = dep.etas.length > 0, curEta = cur.dep.etas.length > 0;
       if (rowEta !== curEta){
         if (rowEta) byKey[key] = row;
+      } else if (!rowEta &&
+          (dep.note === "下游有車") !== (cur.dep.note === "下游有車")){
+        /* Both have no ETA at the boarding stop, but one carries
+           the downstream probe's 「下游有車」mark (at the nearest
+           in-radius boarding stop): that mark must survive the
+           merge instead of losing to a plain no-ETA placeholder
+           collected earlier at the same stop. */
+        if (dep.note === "下游有車") byKey[key] = row;
       } else if (row.distanceM < cur.distanceM){
         byKey[key] = row;
       }
@@ -3055,8 +3240,15 @@ function flattenNearbyRows(){
     }
     return list;
   }
-  var withEta = rows.filter(function(r){ return r.dep.etas.length > 0; });
-  var noEta = rows.filter(function(r){ return r.dep.etas.length === 0; });
+  /* A 「下游有車」row has no ETA at its boarding stop, but the
+     service is running — it stays with the live group instead of
+     sinking with the genuinely departure-less rows. */
+  var withEta = rows.filter(function(r){
+    return r.dep.etas.length > 0 || r.dep.note === "下游有車";
+  });
+  var noEta = rows.filter(function(r){
+    return r.dep.etas.length === 0 && r.dep.note !== "下游有車";
+  });
   return sortGroup(withEta).concat(sortGroup(noEta));
 }
 
@@ -4001,6 +4193,21 @@ var detailSeq = 0;   // guards late replies for a closed/switched detail
 function destCore(s){
   return normName(String(s == null ? "" : s).replace(/\([^)]*\)|（[^）]*）/g, ""));
 }
+/* Same direction, different wording: a pin made from a no-departure
+   clock row stores the route record's destination （機場（經港珠澳
+   大橋香港口岸） on A28) while the live feed calls the same direction
+   just 機場, and 蘇屋 vs 蘇屋邨 on 793. Comparing destinations by
+   exact string made such a pin never match a live departure, so
+   常用路線 said 冇班次 while the detail (which matches by core)
+   showed the bus. Core-equal is the strong match; containment is
+   the weaker one, used only when no core match exists. */
+function sameDestCore(a, b){
+  var x = destCore(a), y = destCore(b);
+  return !!(x && y && x === y);
+}
+function sameDest(a, b){
+  return sameDestCore(a, b) || destContained(a, b);
+}
 function detailColor(){
   if (!detail) return "#333";
   if (detail.co === "mtr" && detail.line && MTR_LINES[detail.line])
@@ -4365,6 +4572,22 @@ function destContained(a, b){
   var x = normName(a), y = normName(b);
   return !!(x && y && (x.indexOf(y) !== -1 || y.indexOf(x) !== -1));
 }
+/* A departure positively identified as the opposite direction:
+   its destination matches another direction of the open route.
+   The Citybus feed at a shared stop often returns only the
+   opposite direction (A28 at 領都往機場 returns only 往日出康城）;
+   the old "only one departure, so it must be this direction"
+   fallback then showed that bus under this direction's header,
+   so the detail claimed a bus the lists correctly said was not
+   coming. The fallback survives only for a destination matching
+   neither direction — a wording variant, not the other way. */
+function isOtherDirectionDep(dep, dir){
+  if (!detail || !detail.directions) return false;
+  return detail.directions.some(function(other){
+    return !sameDestCore(other.dest, dir.dest) &&
+      sameDest(dep.dest, other.dest);
+  });
+}
 function matchedDetailDep(deps, dir){
   var matched = deps.filter(function(d){
     return destCore(d.dest) === destCore(dir.dest);
@@ -4372,7 +4595,8 @@ function matchedDetailDep(deps, dir){
   if (matched.length) return matched[0];
   matched = deps.filter(function(d){ return destContained(d.dest, dir.dest); });
   if (matched.length === 1) return matched[0];
-  return deps.length === 1 ? deps[0] : null;
+  return deps.length === 1 && !isOtherDirectionDep(deps[0], dir)
+    ? deps[0] : null;
 }
 function detailNextEta(){
   if (!detail.eta || detail.eta.loading || detail.eta.error) return null;
@@ -4735,7 +4959,13 @@ function fetchDetailEta(force){
       });
       if (contained.length === 1) matched = contained;
     }
-    detail.eta = {loading:false,deps:matched.length ? matched : (deps.length === 1 ? deps : []),error:null};
+    /* No match means no bus this direction — never borrow the
+       opposite direction's departure just because it is the only
+       one the feed returned at this stop (A28 領都往機場 showed
+       the 往日出康城 bus as 下一班 while both lists said 冇班次）. */
+    detail.eta = {loading:false,deps:matched.length ? matched
+      : (deps.length === 1 && !isOtherDirectionDep(deps[0], dir) ? deps : []),
+      error:null};
     detail.rideEta = null;
     var eta = detailNextEta();
     renderDetailBodyAsync();
@@ -5730,12 +5960,8 @@ $("routeClear").addEventListener("click", function(){
 
 setInterval(function(){
   if (!autoRefresh || document.hidden || !INDEX || refreshing) return;
-  /* Only the open page refreshes. A dense large radius is hundreds
-     of stops; refresh it less often than a 300 m list so the phone
-     is not re-checking constantly. */
-  var interval = (activeTab === "nearby" && nearbyMeta &&
-    nearbyMeta.totalStops > 120) ? 120000 : 30000;
-  if (Date.now() - lastRefreshAt >= interval) refreshAll();
+  /* Only the open page refreshes, once a minute. */
+  if (Date.now() - lastRefreshAt >= 60000) refreshAll();
 }, 5000);
 setInterval(function(){
   // Keep "x 分鐘" labels and the data-age label honest between
