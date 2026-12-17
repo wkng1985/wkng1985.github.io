@@ -772,7 +772,7 @@
       <ul class="changelog">
         <li>
           <span class="cl-date tnum">2026年12月17日</span>
-          <p>新增「說明」分頁，集中版本日期、更新紀錄、使用說明、私隱政策同關於本站。找路線打完整路線編號，或者用站名／目的地搜尋，每行即刻顯示最近上車站、車資、距離、步行估算同下一班時間。</p>
+          <p>新增「說明」分頁，集中版本日期、更新紀錄、使用說明、私隱政策同關於本站。找路線打完整路線編號，或者用站名／目的地搜尋，每行即刻顯示最近上車站、車資、距離、步行估算同下一班時間。修正路線詳情車程估算有時配對咗前車、時間短得唔合理嘅問題（例如 98 牛頭角站去日出康城領凱曾顯示約 9 分鐘）。</p>
         </li>
         <li>
           <span class="cl-date tnum">2026年12月16日</span>
@@ -5459,32 +5459,66 @@ function fetchKmbRouteEta(dir, index, eta, seq, key){
       detail.routeEta = {key:key,byIndex:byIndex};
     }, function(){ /* segment model stands */ });
 }
-/* Buses known to be ahead of the boarding bus between the two stops:
-   each drop in the first-ETA trajectory downstream is another bus in
-   front. The boarding bus cannot be earlier than that in the
-   alighting stop's ETA list, which stops a bus in front being
-   mistaken for it (its arrival diff would badly understate the ride
-   on long routes, where the boarding bus is not in the top 3). */
-function countBusesAhead(dir, fromIndex, toIndex, first){
-  var ahead = 0, prev = fromIndex;
+/* Follow the boarding bus stop by stop through the ETA lists
+   (listsByIndex: stop index -> [{timeMs}], sparse where a stop was
+   not sampled). At each stop the same bus is the first candidate at
+   least a plausible segment time after its time at the previous
+   stop: a bus ahead arrives earlier than that at stop after stop,
+   so it is never picked up. The old method counted buses ahead
+   from drops in the first-ETA trajectory and took that index in
+   the alighting list, with a lower bound of 0.45 x model - 1; on
+   98 牛頭角站 -> 日出康城領凱 (model ~22 minutes) the count came
+   up short and a bus ahead 9 minutes out passed that bound, so the
+   ride showed 9 minutes — less than the nearer 將軍澳隧道轉車站.
+   Chaining cannot switch to that bus: its ETAs downstream are
+   earlier than the boarding bus's own times upstream. When the
+   chain breaks — the boarding bus has fallen out of the next-few
+   list at some stop, which is exactly when only buses ahead are
+   listed — the ride is the operator time chained so far plus the
+   segment model for the rest, never a bus ahead's arrival. The
+   segment lower bound (0.55 x model - 0.5) still admits genuinely
+   fast rides the model overestimates (793 領都 -> 健明邨： model
+   ~22, same bus ~14), and the whole-ride check in
+   plausibleRideMins is the backstop. */
+function chainRideMins(dir, fromIndex, toIndex, listsByIndex, boardingMs){
+  var prevMs = boardingMs, prevIndex = fromIndex;
   for (var s = fromIndex + 1; s <= toIndex; s++){
-    if (!first[s]) continue;
-    if (!first[prev]){ prev = s; continue; }
-    var diff = (first[s].timeMs - first[prev].timeMs) / 60000;
-    var model = cumSegmentMins(dir, prev, s);
-    if (diff < -2.5 || diff < 0.25 * model - 0.5) ahead++;
-    prev = s;
+    var list = listsByIndex[s];
+    if (!list) continue;   /* stop not sampled: span over it */
+    var segModel = cumSegmentMins(dir, prevIndex, s);
+    var lo = Math.max(0.3, 0.55 * segModel - 0.5);
+    var hi = Math.max(2.5 * segModel, segModel + 8);
+    var chosen = null;
+    for (var i = 0; i < list.length; i++){
+      if ((list[i].timeMs - prevMs) / 60000 >= lo){
+        chosen = list[i].timeMs;
+        break;
+      }
+    }
+    if (chosen === null || (chosen - prevMs) / 60000 > hi)
+      return {mins:(prevMs - boardingMs) / 60000 +
+        cumSegmentMins(dir, prevIndex, toIndex), chainedTo:prevIndex};
+    prevMs = chosen;
+    prevIndex = s;
   }
-  return ahead;
+  return {mins:(prevMs - boardingMs) / 60000, chainedTo:prevIndex};
+}
+/* Whole-ride sanity bounds against the segment model. The lower
+   bound is what the 98 case slipped through at 0.45: no real ride
+   here runs at under ~55% of the model (793, the fastest known
+   model overestimate, is ~64%), so anything under it is a bus
+   ahead mistaken for the boarding bus and the model stands. */
+function plausibleRideMins(mins, model){
+  return mins !== null && isFinite(mins) &&
+    mins >= Math.max(1, 0.55 * model - 1) && mins <= 2 * model + 6;
 }
 /* Ride time to the chosen alighting stop: prefer the operator's own
-   prediction — the same bus's ETA at the alighting stop minus its ETA
-   at the boarding stop — when a plausible candidate is in the list;
-   otherwise the segment model. KMB/LWB alighting ETAs come from the
-   route-eta data fetched alongside (it includes the terminus
-   arrival, which stop-eta does not). Other operators have no
-   route-wide ETA, so first ETAs at sampled stops along the ride
-   give the same buses-ahead trajectory countBusesAhead uses. */
+   prediction, following the boarding bus through the ETA lists with
+   chainRideMins; otherwise the segment model. KMB/LWB ETAs come from
+   the route-eta data fetched alongside (every stop, terminus
+   arrival included, which stop-eta does not give). Other operators
+   have no route-wide ETA, so the chain runs over sampled stops
+   along the ride instead. */
 var rideSampleCache = {};  // co|route|line|dest|stopId -> {at,candidates}
 function rideStopCandidates(dir, index){
   var stopId = dir.stops[index].stopId;
@@ -5497,7 +5531,8 @@ function rideStopCandidates(dir, index){
     var dep = matchedDetailDep(deps, dir);
     var candidates = dep ? dep.etas.map(function(e){
       return {timeMs:new Date(e.time).getTime(),remark:e.remark};
-    }).filter(function(c){ return isFinite(c.timeMs); }) : [];
+    }).filter(function(c){ return isFinite(c.timeMs); })
+      .sort(function(x, y){ return x.timeMs - y.timeMs; }) : [];
     rideSampleCache[key] = {at:Date.now(),candidates:candidates};
     return candidates;
   }, function(){ return []; });
@@ -5517,45 +5552,49 @@ function fetchRideEstimate(force){
   var seq = detailSeq;
   var model = estimateJourneyBetween(dir, from, to).rawMins;
   var boardingMs = new Date(eta.time).getTime();
-  /* With a buses-ahead count, the boarding bus is the first
-     plausible candidate at or after that index — not the candidate
-     closest to the model. Closest-to-model picked the following bus
-     whenever the model overestimated (793 領都往健明邨： model ~22,
-     boarding bus ~14, next bus ~25), making a nearer alighting stop
-     look slower than a further one. Without a count (MTR, or no
-     intermediate data), closest-to-model remains the hedge. */
-  function applyCandidates(candidates, minIndex, loFactor, hiFactor, counted){
+  /* Closest-to-model at the alighting stop alone picked the
+     following bus whenever the model overestimated (793 領都往
+     健明邨： model ~22, boarding bus ~14, next bus ~25), making a
+     nearer alighting stop look slower than a further one, so buses
+     are matched by chaining (above), not by closeness. Only where
+     there is no chain to run (MTR, or no intermediate data) does
+     closest-to-model remain the hedge, inside tight bounds. */
+  function applyCandidates(candidates){
     if (seq !== detailSeq || !detail || !detail.rideEta ||
         detail.rideEta.key !== rideKey) return;
     var best = null;
-    var lo = Math.max(1, loFactor * model - 1);
-    for (var i = minIndex; i < candidates.length; i++){
-      var diff = (candidates[i].timeMs - boardingMs) / 60000;
-      if (diff < lo) continue;
-      if (counted){ best = diff; break; }
+    var lo = Math.max(1, 0.7 * model - 1);
+    candidates.forEach(function(c){
+      var diff = (c.timeMs - boardingMs) / 60000;
+      if (diff < lo) return;
       if (best === null || Math.abs(diff - model) < Math.abs(best - model))
         best = diff;
-    }
-    if (best !== null && best <= hiFactor * model + 6)
+    });
+    if (best !== null && best <= 1.6 * model + 6)
       detail.rideEta = {key:rideKey,mins:Math.max(1, Math.round(best))};
     renderDetailBodyAsync();
   }
-  if ((detail.co === "kmb" || detail.co === "lwb") && detail.routeEta &&
-      detail.routeEta.byIndex[to] && detail.routeEta.byIndex[to].length){
-    var first = detail.routeEta.byIndex.map(function(list){
-      return list[0] || false;
-    });
-    applyCandidates(detail.routeEta.byIndex[to],
-      countBusesAhead(dir, from, to, first), 0.45, 2.2, true);
+  function applyChain(listsByIndex){
+    if (seq !== detailSeq || !detail || !detail.rideEta ||
+        detail.rideEta.key !== rideKey) return;
+    var chained = chainRideMins(dir, from, to, listsByIndex, boardingMs);
+    /* chainedTo === from means no operator time was used at all
+       (the result is the bare model); leave rideEta unset so the
+       note under the estimate still says it is model-based. */
+    if (chained.chainedTo > from && plausibleRideMins(chained.mins, model))
+      detail.rideEta = {key:rideKey,
+        mins:Math.max(1, Math.round(chained.mins))};
+    renderDetailBodyAsync();
+  }
+  if ((detail.co === "kmb" || detail.co === "lwb") && detail.routeEta){
+    applyChain(detail.routeEta.byIndex);
     return Promise.resolve();
   }
-  /* The alighting stop lists only the next few buses. When the ride
+  /* Sampled stops list only the next few buses. When the ride
      spans several headways (B8: ~65 minutes at a 10-20 minute
-     headway) the boarding bus is not in that list at all, and every
-     candidate is a bus ahead whose arrival would understate the
-     ride — the same trap countBusesAhead guards on the KMB path.
-     Only trust a candidate when the boarding bus can plausibly be
-     among the listed ones; otherwise the segment model stands. */
+     headway) the boarding bus is in none of those lists and every
+     candidate is a bus ahead; the segment model, already calibrated
+     for such rides, stands instead of chaining over buses ahead. */
   var boardingEtas = detail.eta.deps[0] ? detail.eta.deps[0].etas : [];
   var headway = boardingEtas.length > 1
     ? (new Date(boardingEtas[1].time).getTime() - boardingMs) / 60000
@@ -5563,12 +5602,10 @@ function fetchRideEstimate(force){
   if (headway !== null && headway > 0 && model > 2.2 * headway + 5)
     return Promise.resolve();
   if (detail.co === "mtr"){
-    return rideStopCandidates(dir, to).then(function(candidates){
-      applyCandidates(candidates, 0, 0.7, 1.6, false);
-    });
+    return rideStopCandidates(dir, to).then(applyCandidates);
   }
   /* Sample up to eight stops along the ride (the alighting stop
-     last) and count buses ahead from the first-ETA trajectory,
+     last) and chain the boarding bus through their ETA lists,
      exactly as on the KMB path. The cache above means switching
      the alighting stop reuses samples already fetched. */
   var step = Math.max(1, Math.ceil((to - from) / 8));
@@ -5580,22 +5617,19 @@ function fetchRideEstimate(force){
   })).then(function(lists){
     if (seq !== detailSeq || !detail || !detail.rideEta ||
         detail.rideEta.key !== rideKey) return;
-    var candidates = lists[lists.length - 1];
-    if (!candidates.length) return;
-    var first = dir.stops.map(function(){ return false; });
-    first[from] = {timeMs:boardingMs};
     var sampled = 0;
+    var listsByIndex = {};
     sampleIdx.forEach(function(index, i){
-      if (lists[i].length){ first[index] = lists[i][0]; sampled++; }
+      listsByIndex[index] = lists[i];
+      if (lists[i].length) sampled++;
     });
     if (sampled < 2 && to - from > 1){
-      /* No intermediate trajectory to count from: keep the old
-         closest-to-model hedge rather than guessing an index. */
-      applyCandidates(candidates, 0, 0.7, 1.6, false);
+      /* No intermediate lists to chain through: keep the
+         closest-to-model hedge at the alighting stop. */
+      applyCandidates(lists[lists.length - 1]);
       return;
     }
-    applyCandidates(candidates,
-      countBusesAhead(dir, from, to, first), 0.45, 2.0, true);
+    applyChain(listsByIndex);
   });
 }
 
