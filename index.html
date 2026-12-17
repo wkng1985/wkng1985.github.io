@@ -191,8 +191,8 @@
      pages it gets the whole middle width to itself — the
      distance sits on the line below with the walking estimate,
      so a long stop name can stretch further before it
-     truncates. Search-result rows keep the distance pinned at
-     the right of the second line. */
+     truncates. Station/destination search rows use the same
+     distBelow layout as nearby/favourites. */
   .dest-row{display:flex;align-items:baseline;gap:.45rem}
   .dest{flex:1 1 auto;min-width:0;font-weight:700;line-height:1.3;font-size:1.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dest .to{font-weight:400;font-size:.95rem;margin-right:.2rem}
@@ -239,6 +239,10 @@
      off the stop line lets a long stop name use the whole
      middle width before truncating. */
   .walk-line{display:flex;align-items:baseline;gap:.45rem;font-size:.8rem;line-height:1.35;color:var(--dim)}
+  /* In the exact-route rows the walk line is kept on one line
+     (see body.route-exact below): wrapped, it made its row one
+     line taller than its neighbours and pushed the list past
+     the screen. */
   .catch{font-weight:800;white-space:nowrap}
   .catch.ok{color:var(--ok)}
   .catch.run{color:var(--warn)}
@@ -289,6 +293,58 @@
     padding:.4375rem .375rem;border-radius:.625rem}
   .match-row:active{background:var(--surface-2)}
   .match-row.exact{background:var(--accent-soft)}
+  /* A route number typed in full: that route's direction rows switch
+     to the nearby-page departure layout (nearest boarding stop, fare,
+     distance + walking estimate, minutes) on the same accent tint
+     the exact match row used, so the complete route stands out from
+     the prefix matches still listed around it. */
+  .rows>div.exact-dep{background:var(--accent-soft);border-radius:.625rem;
+    padding:0 .375rem}
+  /* The match-list head stays on one line: with the exact-route
+     note appended it used to wrap on narrow phones, and that extra
+     line pushed the last direction row under the keypad. */
+  .match-head .left{min-width:0;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  /* Exact-route departures showing (body.route-exact, set by
+     renderRouteMatches): a joint route has four direction rows
+     (two operators x two directions) in the taller nearby layout,
+     which with the mode switch, the big input and the keypad ran
+     one row past the visible screen. While those rows are up, the
+     controls above and the keypad below slim down and the rows
+     themselves tighten a touch — same information, about a row
+     and a half of height handed back, so every direction fits
+     above the keypad. The keypad is bottom-anchored, so its
+     bottom row (clear / backspace) barely moves when it shrinks.
+     Typing on past the exact number, or clearing, restores the
+     normal sizes. */
+  body.route-tab.route-exact main{padding-bottom:calc(15.75rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.route-exact #page-route .route-mode{margin-top:.375rem}
+  body.route-exact #page-route .route-mode button{padding:.3125rem .75rem;min-height:2rem}
+  body.route-exact #page-route .route-display-wrap{margin-top:.375rem}
+  body.route-exact #page-route .route-display-wrap input{height:2.75rem;
+    font-size:1.45rem;border-radius:1rem}
+  body.route-exact #page-route .route-wrap{margin-top:.375rem}
+  body.route-exact #page-route .match-head{margin:0 0 .1875rem;font-size:.8rem}
+  body.route-exact .rows>div.exact-dep .dep{padding:.3125rem 0}
+  body.route-exact .rows>div.exact-dep .dest{font-size:1.05rem;line-height:1.25}
+  body.route-exact .rows>div.exact-dep .sub,
+  body.route-exact .rows>div.exact-dep .walk-line{line-height:1.3}
+  /* The walk line (distance + 步行約X分鐘 + 趕唔切） wrapped onto a
+     second line on narrower phones, making that row a line taller
+     — the "extra line" that hid the last direction. Keep it on
+     one line and pay for the width out of the route column, the
+     ETA box and the gaps, so nothing is clipped. */
+  body.route-exact .rows>div.exact-dep .dep-open{gap:.375rem}
+  body.route-exact .rows>div.exact-dep .route-col{flex-basis:3.4rem}
+  body.route-exact .rows>div.exact-dep .eta-box{flex-basis:3.3rem}
+  body.route-exact .rows>div.exact-dep .eta-num{font-size:1.5rem}
+  body.route-exact .rows>div.exact-dep .walk-line{gap:.3rem;font-size:.75rem}
+  body.route-exact .rows>div.exact-dep .walk-line>span{white-space:nowrap}
+  body.route-exact #page-route .match-row{padding:.375rem}
+  body.route-exact #page-route .keypad{padding:.3125rem .625rem .375rem;gap:.3125rem}
+  body.route-exact #page-route .keypad-digits,
+  body.route-exact #page-route .keypad-letters{gap:.3125rem}
+  body.route-exact #page-route .keypad button{height:2.5rem;min-height:2.5rem}
   .match-row .route-col{flex-basis:4.1rem}
   .match-dest{flex:1;min-width:0;font-size:1.12rem;font-weight:700;line-height:1.3;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -696,7 +752,7 @@
     <summary>使用說明同資料來源</summary>
     <div class="footer-body" id="footerBody">
     下面分四頁：附近路線（巴士同小巴）、常用路線、找路線、港鐵。到站時間來自九巴／龍運、城巴、嶼巴、專線小巴同港鐵官方即時資料；「原定班次」係按時間表推算。附近、常用同港鐵頁頁頂都顯示定位位置（位置名由 OpenStreetMap 按座標換算，換算唔到就顯示最近港鐵站），右上角有手動揀位置、重新定位同更新掣，下面係資料更新時間同自動更新開關；找路線頁唔顯示呢行，廣告（啟用後）同搜尋直接置頂。
-    附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（100／500／1000 米一樣，車站太密嗰陣揀 100 米收窄，100 米唔會自動擴大範圍，範圍內冇站就揀返大啲），有即時班次嘅行先、冇班次（時鐘圖示）嘅沉底，兩組入面預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站或者最近車站排列（一樣冇班次沉底，組內先跟所揀排序）。每行第二行站名佔晒中間闊度（長站名可以延伸，太長先縮短），下面一行係距離、步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係紅色「趕唔切」。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個；範圍內全部冇即時班次嗰陣，會沿路線向下游查多幾站，下游有車就喺原本最近上車站嗰行標「下游有車」，上車站同距離唔變，唔會攞下游站取代上車站，亦唔會直接寫無班次；全部查晒冇先淨顯示時鐘圖示）；尾站本身只落客、唔做上車站，入總站方向唔會喺尾站出，範圍內有較早站就用較早站，尾二站照常顯示。港鐵頁上面預留廣告位（未啟用廣告前唔顯示、唔佔位），下面獨立顯示 1 公里內嘅港鐵站（只顯示 1 公里內嘅站，範圍內冇站就唔顯示車站），每站一張卡，班次按月台號排列；想睇指定港鐵站，去找路線頁用站名搜尋撳入嚟，唔使改定位，睇完撳「睇返 1 公里內車站」返去 1 公里內嘅站；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站（目的地字大啲）、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面），底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線；撳港鐵綫先出最近站班次，下面加全綫站序清單，撳邊站就同頁換嗰站班次（只查嗰站，唔使查全綫），揀咗其他站可以撳「返最近站」。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，每行排版跟附近路線頁一樣，左邊路線號同營辦商，中間上面「往終點站」同右邊車資（全程車資「全程」同金額同一行），再右邊係分鐘同右上角粒星，第二行置頂嗰個上車站名佔晒中間闊度（長站名可以延伸，太長先縮短），第三行距離、步行約幾多分鐘同趕唔趕得切，頁頂星號「常用路線」標題同排序掣放同一行，排名按距離（上車站近嘅行先，同距離按路線號）或者路線號（同號按距離近嘅行先）排序，取消置頂之後有幾秒可以撳「復原」。附近頁嘅範圍、排序、營辦商篩選，常用頁排序同自動更新開關會記喺呢部裝置，下次開返跟返上次揀法。用手機定位嗰陣行路中心會自動跟住你移動（附近頁距離同步行估算即時更新，行遠咗會自動重新搵附近路線），手動揀定位置就唔會跟；喺常用、找路線或者港鐵頁嗰陣，定位只喺背景更新，唔會跳返附近頁或者打斷搜尋，新位置喺下次輸入、自動更新班次或者再開嗰頁嗰陣先反映。手機返回掣會先閂路線詳情、再返上一個分頁，唔會即刻離開網站。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，頁頂顯示資料幾多秒前更新。
+    附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（100／500／1000 米一樣，車站太密嗰陣揀 100 米收窄，100 米唔會自動擴大範圍，範圍內冇站就揀返大啲），有即時班次嘅行先、冇班次（時鐘圖示）嘅沉底，兩組入面預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站或者最近車站排列（一樣冇班次沉底，組內先跟所揀排序）。每行第二行站名佔晒中間闊度（長站名可以延伸，太長先縮短），下面一行係距離、步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係紅色「趕唔切」。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個；範圍內全部冇即時班次嗰陣，會沿路線向下游查多幾站，下游有車就喺原本最近上車站嗰行標「下游有車」，上車站同距離唔變，唔會攞下游站取代上車站，亦唔會直接寫無班次；全部查晒冇先淨顯示時鐘圖示）；尾站本身只落客、唔做上車站，入總站方向唔會喺尾站出，範圍內有較早站就用較早站，尾二站照常顯示。港鐵頁上面預留廣告位（未啟用廣告前唔顯示、唔佔位），下面獨立顯示 1 公里內嘅港鐵站（只顯示 1 公里內嘅站，範圍內冇站就唔顯示車站），每站一張卡，班次按月台號排列；想睇指定港鐵站，去找路線頁用站名搜尋撳入嚟，唔使改定位，睇完撳「睇返 1 公里內車站」返去 1 公里內嘅站；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站（目的地字大啲）、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面）；打完整一條路線編號嗰陣，嗰條路線每個方向會換成附近版排版，即刻出最近上車站、車資、距離、步行估算同下一班幾分鐘有車（未定位就由總站睇起），其他前綴符合路線照舊列喺下面，鍵盤保留可以繼續打（出班次嗰陣上面輸入區同鍵盤會收窄少少，等成條路線每個方向一屏睇曬，唔使碌），班次跟自動更新一齊更新，底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線；撳港鐵綫先出最近站班次，下面加全綫站序清單，撳邊站就同頁換嗰站班次（只查嗰站，唔使查全綫），揀咗其他站可以撳「返最近站」。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線（上車站揀最近嗰站），每行同附近版一樣即刻出車資、上車站、距離、步行估算同下一班幾分鐘有車（跟自動更新一齊更新，冇即時班次就出時鐘圖示），撳星可以置頂，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，每行排版跟附近路線頁一樣，左邊路線號同營辦商，中間上面「往終點站」同右邊車資（全程車資「全程」同金額同一行），再右邊係分鐘同右上角粒星，第二行置頂嗰個上車站名佔晒中間闊度（長站名可以延伸，太長先縮短），第三行距離、步行約幾多分鐘同趕唔趕得切，頁頂星號「常用路線」標題同排序掣放同一行，排名按距離（上車站近嘅行先，同距離按路線號）或者路線號（同號按距離近嘅行先）排序，取消置頂之後有幾秒可以撳「復原」。附近頁嘅範圍、排序、營辦商篩選，常用頁排序同自動更新開關會記喺呢部裝置，下次開返跟返上次揀法。用手機定位嗰陣行路中心會自動跟住你移動（附近頁距離同步行估算即時更新，行遠咗會自動重新搵附近路線），手動揀定位置就唔會跟；喺常用、找路線或者港鐵頁嗰陣，定位只喺背景更新，唔會跳返附近頁或者打斷搜尋，新位置喺下次輸入、自動更新班次或者再開嗰頁嗰陣先反映。手機返回掣會先閂路線詳情、再返上一個分頁，唔會即刻離開網站。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，頁頂顯示資料幾多秒前更新。
     撳任何一條路線會開路線詳情頁：按次序列出沿途車站，可以撳「Google 地圖睇路線」跳去 Google 地圖睇由上車站去落車站嘅公共交通路線，上車站會展開顯示下一班時間；展開入面可以揀落車站（港鐵可以揀全港任何港鐵站做終點，跨綫轉車都計埋車程、站數同車資，並逐段寫明上車／轉車站、綫路、方向同月台，月台按即時班次推斷、冇即時班次就以車站指示牌為準），按上車站同落車站估算車程同坐幾多個站，有下一班時間就加埋預計到達鐘點（例如預計 14:05 到達；有營辦商到站時間就按嗰個推算，冇就按站距同停站時間估算，只供參考，唔係營辦商公布嘅車程）。亦可以切換方向、撳其他車站轉上車站，展開嗰格深灰色框右上角粒星置頂而家揀緊嗰站，展開區唔再獨佔一行置頂掣。每行左邊係路線號同營辦商，中間上面行係往終點站、右邊係車資（港鐵行右邊改放月台牌，唔顯示車資），第二行係上車站名（附近同常用頁第二行站名佔晒中間闊度、長啲可以延伸，距離放第三行同步行估算一齊；站名太長會縮短顯示，車資／月台固定喺右邊，唔會俾遮住），右邊大字係首班仲有幾多分鐘到、下面加開車鐘點（例如 13:42開）、再下面細字係之後班次；右邊出時鐘圖示即係暫時冇即時班次。九巴（紅）同龍運（青）班次分開標示，附近頁篩選可以只睇其中一間。距離係直線距離。附近路線兩段式載入：最近嘅車站同路線先出第一屏，其餘按距離喺背景補齊，範圍內所有路線最終都會出齊；範圍大、車站多嗰陣補齊需時較耐，頁頂有載入進度。想睇其他地方，喺附近、常用或者港鐵頁頂撳右上角「＋」位置圖示，人手輸入地區、街道或者車站名，揀咗就以嗰度為中心，選擇會儲存在呢部裝置；撳頁頂定位圖示用返手機定位。定位唔到（例如喺 WhatsApp 等 App 入面開連結，或者 Chrome 之前封鎖咗位置、唔再彈詢問）會自動開手動揀位置，輸入地區／街道／車站一樣出到附近同港鐵數據；找路線搜尋唔使定位都用得（站名搜尋搵到港鐵站，撳入去港鐵頁睇嗰站班次），路線搜尋未定位時由總站睇起。Chrome 唔彈權限詢問通常係記住咗之前嘅「封鎖」，要喺網址列鎖頭／調校圖示嘅「權限」入面改返「允許」，撳重新定位先會生效。
     車資：巴士／小巴按上車站分段計（hkbus.app 彙整營辦商分段車資，2026-12-15；嶼巴星期日及公眾假期按假期車資），路線詳情每站右邊顯示嗰站上車嘅車資；查唔到分段資料就標「全程」加運輸署「公共交通路線及收費資料」嘅全程車資（2026-12-08），中途站上車實際可能較平。落車拍卡短途分段（九巴區域計劃、城巴「上落拍卡」指定路線、793、B8，2026-12-15 核對）只喺路線詳情揀咗落車站而且成程喺分段範圍內先顯示分段價。九巴站頭拍卡機只設於指定車站：揀咗落車站會注明嗰站有冇拍卡機，冇就寫最近邊個站有（連距離），沿途有機嘅站亦標「有拍卡機」；城巴全部喺車上拍，落車前去車頭收費器再拍就得，唔使搵站頭機（73華富邨三站、971四站另有站頭回贈機，但車頭拍同樣得）。未包嘅路線唔會估價。揀咗落車站之後轉上車站，落車站會保留。港鐵清單唔顯示車資（去終點嘅價冇乜用），右邊改放月台牌；入路線詳情揀咗落車站，先顯示跟所揀落車站計嘅八達通成人車資（港鐵開放數據，機場快綫往機場／博覽館未有資料，查唔到就唔顯示車資）。實際收費以營辦商公布為準。
     </div>
@@ -825,7 +881,7 @@
    顯示最近嗰個上車位。版面排得密，闊螢幕平排清單雙欄顯示。路線
    搜尋照舊搵最近嗰個上車位。版面跟參考截圖下面分頁，共四頁：
    附近路線（巴士／小巴平排清單，唔再夾港鐵）、常用路線（置頂獨立
-   一頁）、找路線（路線搜尋獨立一頁；港鐵綫先出最近站班次、下面全綫站序清單撳站同頁換班次，只查揀嗰站）、港鐵（1 公里內港鐵站獨立一頁，
+   一頁）、找路線（路線搜尋獨立一頁；打完整路線編號出最近站班次、站名／目的地搜尋每行一樣用附近版排版出班次；港鐵綫先出最近站班次、下面全綫站序清單撳站同頁換班次，只查揀嗰站）、港鐵（1 公里內港鐵站獨立一頁，
    每站一卡、按月台號排；只顯示 1 公里內嘅站，冇就唔顯示車站
    （找路線搜尋揀嘅指定站除外）；
    卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算），卡內
@@ -837,7 +893,7 @@
    更新掣。班次行：左邊大字路線號、下方細字
    營辦商名（九巴紅、城巴橙、龍運青、港鐵綫路色），中間上面行大字
    「往終點站」＋固定喺右邊嘅車資（港鐵行改放月台牌，唔出車資），
-   第二行細字上車站名（附近／常用頁佔晒中間闊度、長名可延伸，
+   第二行細字上車站名（附近／常用／站名搜尋頁佔晒中間闊度、長名可延伸，
    太長先縮短；距離落第三行同步行估算一齊），右邊大字首班
    分鐘數＋「分鐘」、下面加開車
    鐘點（13:42開，巴士同港鐵行一樣）、再下面細字之後班次分鐘；
@@ -923,9 +979,11 @@ var nearbyMeta = null;    // {totalStops,totalJobs,loadedJobs,effRadius,expanded
 var nearbySeq = 0;
 var nearbyState = "idle"; // idle|loading|ok|error
 var nearbyRenderTimer = null;
-var routeSearch = {query:"",status:"idle",directions:[],results:[],suggestions:[],mtrStation:null};
+var routeSearch = {query:"",status:"idle",directions:[],results:[],suggestions:[],mtrStation:null,fetchedAt:0,centreKey:null};
 var routeSeq = 0;
 var routeTimer = null;
+var exactTimer = null;    // debounce before fetching a fully-typed route's departures
+var exactTimerFor = null; // query exactTimer is counting down for
 var routeView = "match";  // match = keypad prefix list, results = nearest-stop departures
 var routeCatalog = null;  // {routes:[sorted], byRoute:{route:[{co,line,dests:[]}]}}
 var kmbCatalogState = "idle"; // idle|loading|ok|error — KMB/LWB destinations
@@ -953,6 +1011,15 @@ var mtrState = "idle";    // idle|loading|ok
 var mtrStationCode = null; // station picked from route-tab station search, null = nearest
 var routeMode = "number";  // number = keypad, place = station/destination search
 var stationSearchTimer = null;
+/* Station/destination search departures, keyed by match (see
+   placeMatchKey): the rows use the nearby-page layout, so each
+   shown bus match carries its live departure at its boarding stop.
+   Reset whenever the query or the centre (which decides the
+   boarding stop) changes. */
+var placeEtas = {query:"",centre:"",deps:{},loading:false,fetchedAt:0,seq:0};
+var placeEtaTimer = null;      // debounce before fetching, as exact-route
+var placeEtaTimerFor = null;   // query|centre placeEtaTimer counts down for
+var placeRenderTimer = null;   // throttle re-renders as departures land
 var recentRoutes = [];     // routes opened this session, newest first
 var favSort = "dist";      // dist|route — favourites ranking: distance, then route (or route, then distance)
 var lastRemovedFav = null; // {fav,index} for the undo toast
@@ -2823,6 +2890,8 @@ function refreshRouteEtas(){
         var db = b.distanceM === null ? Infinity : b.distanceM;
         return da - db;
       });
+    routeSearch.fetchedAt = Date.now();
+    routeSearch.centreKey = centreKey();
     tabStale.route = false;
     tabRefreshedAt.route = lastRefreshAt = Date.now();
     updateUpdatedAt();
@@ -2831,7 +2900,7 @@ function refreshRouteEtas(){
 }
 function runRouteSearch(query){
   var seq = ++routeSeq;
-  routeSearch = {query:query,status:"loading",directions:[],results:[],suggestions:[],mtrStation:null};
+  routeSearch = {query:query,status:"loading",directions:[],results:[],suggestions:[],mtrStation:null,fetchedAt:0,centreKey:centreKey()};
   renderRouteResults();
   if (!INDEX){ routeSearch.status = "loading"; return; }
   /* No location still searches: each direction shows departures
@@ -2927,7 +2996,21 @@ function refreshAll(){
   } else if (tab === "fav"){
     if (favourites.length) job = loadFavouritesBoards();
   } else if (tab === "route"){
-    if (routeView === "results" && routeSearch.status === "ok")
+    /* The results view, a fully-typed route showing its nearest-
+       stop departures inline in the match list, or station /
+       destination search showing departures in the nearby layout:
+       all hold live ETAs that the auto timer / tab reopen must
+       keep fresh. */
+    if (routeMode === "place"){
+      var stationQ = $("stationInput") ? $("stationInput").value.trim() : "";
+      if (stationQ && INDEX && SECTIONAL)
+        job = fetchPlaceEtas(placeRouteMatches(stationQ).slice(0, 60),
+                             stationQ);
+    } else if (routeSearch.status === "ok" &&
+        (routeView === "results" ||
+         (routeView === "match" &&
+          routeSearch.query === routeQueryValue() &&
+          routeCatalog && routeCatalog.byRoute[routeSearch.query])))
       job = refreshRouteEtas();
   }
   if (!job){
@@ -2936,10 +3019,11 @@ function refreshAll(){
       tabRefreshedAt[tab] = Date.now();
     }
     /* Route search with no results to fetch (typing a number, or
-       station search) is left exactly as it is: the auto timer must
-       not rebuild the match list under the user's fingers. New
-       distances show on the next keystroke or when the tab is
-       reopened (switchTab renders before refreshing). */
+       station search with nothing typed) is left exactly as it is:
+       the auto timer must not rebuild the match list under the
+       user's fingers. New distances show on the next keystroke or
+       when the tab is reopened (switchTab renders before
+       refreshing). */
     if (tab !== "route") renderActivePage();
     return;
   }
@@ -3661,6 +3745,7 @@ function switchTab(tab, opts){
   document.body.classList.toggle("route-tab", tab === "route");
   document.body.classList.toggle("route-place-tab",
     tab === "route" && routeMode === "place");
+  if (tab !== "route") document.body.classList.remove("route-exact");
   if (tab === "route") ensureRouteCatalog();
   ["nearby","fav","route","mtr"].forEach(function(key){
     $("page-" + key).hidden = key !== tab;
@@ -3894,7 +3979,11 @@ function recentHtml(){
 /* Station / destination search: every route whose destination name
    matches, plus every route that stops at a matching stop (boarding
    at that stop). Built from the sectional stop sequences already on
-   the page; MTR stations match too and open on the MTR tab. */
+   the page; MTR stations match too and open on the MTR tab. Bus
+   matches render in the nearby-page layout with live departures
+   (fetchPlaceEtas below), the same change the fully-typed route
+   number got: fare, boarding stop, distance + walking estimate
+   and minutes, star to pin, tap for detail. */
 function placeRouteMatches(query){
   var q = query.replace(/\s+/g,"");
   var byKey = {}, out = [];
@@ -3982,6 +4071,124 @@ function placeRouteMatches(query){
   });
   return out;
 }
+/* Live departures for the station/destination matches, one query per
+   shown bus match at its boarding stop (the searched stop, or the
+   nearest stop for a destination match), reusing the route-search
+   per-direction query. Same-stop KMB/GMB queries share one request
+   through the ETA cache, and the fetch queue caps concurrency, so a
+   big terminus list fills in progressively instead of flooding.
+   Rows render at once in the nearby layout with a 搵緊班次 clock
+   row, then each departure lands in place (throttled re-render,
+   scroll kept); order never changes as times arrive. Debounced
+   like the exact-route fetch so typing through intermediate names
+   does not fire a batch per keystroke. The auto timer / refresh
+   button refetch through refreshAll; a query or centre change
+   (boarding stops depend on the centre) resets the stored rows. */
+function placeMatchKey(m){
+  return m.co + "|" + m.route + "|" + (m.line || "") + "|" + m.dest +
+    "|" + m.stopId;
+}
+function placeIndexCo(m){
+  return m.co === "lwb" ? "kmb" : m.co;
+}
+function placeClockDep(m, note){
+  return {co:m.co,route:m.route,dest:m.dest,line:m.line,etas:[],
+          platform:null,note:note};
+}
+function placeDep(m){
+  return placeEtas.deps[placeMatchKey(m)] ||
+    placeClockDep(m, "搵緊班次…");
+}
+function schedulePlaceRender(){
+  if (placeRenderTimer) return;
+  placeRenderTimer = setTimeout(function(){
+    placeRenderTimer = null;
+    if (activeTab !== "route" || routeMode !== "place") return;
+    var y = window.scrollY || 0;
+    renderStationSearch();
+    if (!detail && y > 0 && window.scrollY !== y) window.scrollTo(0, y);
+  }, 250);
+}
+function fetchPlaceEtas(matches, q){
+  if (placeEtaTimer) clearTimeout(placeEtaTimer);
+  placeEtaTimer = null; placeEtaTimerFor = null;
+  var seq = ++placeEtas.seq;
+  placeEtas.query = q;
+  placeEtas.centre = centreKey();
+  placeEtas.loading = true;
+  var jobs = matches.filter(function(m){ return !m.mtrStation; })
+    .map(function(m){
+      var dir = {co:m.co,indexCo:placeIndexCo(m),route:m.route,
+                 dest:m.dest,line:m.line,routeId:null};
+      if (m.co === "nlb"){
+        (INDEX.nlbRoutes[m.stopId] || []).forEach(function(entry){
+          if (entry[1] === m.route) dir.routeId = entry[0];
+        });
+        if (!dir.routeId){
+          placeEtas.deps[placeMatchKey(m)] =
+            placeClockDep(m, "暫時冇班次");
+          return Promise.resolve();
+        }
+      }
+      return routeDirectionEtas(dir, m.stopId).then(function(deps){
+        if (seq !== placeEtas.seq) return;
+        /* The stop query can return the opposite direction too
+           (both directions serving one stop); keep only this
+           match's direction, wording variants included, preferring
+           a row with live times over a clock row. */
+        var dep = null;
+        deps.forEach(function(d){
+          if (!sameDest(d.dest, m.dest)) return;
+          if (!dep || (!dep.etas.length && d.etas.length)) dep = d;
+        });
+        placeEtas.deps[placeMatchKey(m)] =
+          dep || placeClockDep(m, "暫時冇班次");
+        schedulePlaceRender();
+      }, function(){
+        if (seq !== placeEtas.seq) return;
+        placeEtas.deps[placeMatchKey(m)] =
+          placeClockDep(m, "暫時攞唔到到站資料");
+        schedulePlaceRender();
+      });
+    });
+  return Promise.all(jobs).then(function(){
+    if (seq !== placeEtas.seq) return;
+    placeEtas.loading = false;
+    placeEtas.fetchedAt = Date.now();
+    tabStale.route = false;
+    tabRefreshedAt.route = lastRefreshAt = Date.now();
+    updateUpdatedAt();
+    if (activeTab === "route" && routeMode === "place")
+      schedulePlaceRender();
+  });
+}
+function ensurePlaceEtas(matches, q){
+  var centre = centreKey();
+  if (placeEtas.query !== q || placeEtas.centre !== centre){
+    placeEtas = {query:q,centre:centre,deps:{},loading:false,
+                 fetchedAt:0,seq:placeEtas.seq + 1};
+  }
+  if (placeEtas.loading) return;
+  if (placeEtas.fetchedAt &&
+      Date.now() - placeEtas.fetchedAt < 60000) return;
+  var key = q + "|" + centre;
+  if (placeEtaTimer && placeEtaTimerFor === key) return;
+  if (placeEtaTimer) clearTimeout(placeEtaTimer);
+  placeEtaTimerFor = key;
+  placeEtaTimer = setTimeout(function(){
+    placeEtaTimer = null; placeEtaTimerFor = null;
+    if (activeTab !== "route" || routeMode !== "place") return;
+    var input = $("stationInput");
+    if (!input || input.value.trim() !== q) return;
+    fetchPlaceEtas(placeRouteMatches(q).slice(0, 60), q);
+  }, 450);
+}
+function cancelPlaceEtas(){
+  if (placeEtaTimer) clearTimeout(placeEtaTimer);
+  placeEtaTimer = null; placeEtaTimerFor = null;
+  placeEtas = {query:"",centre:"",deps:{},loading:false,fetchedAt:0,
+               seq:placeEtas.seq + 1};
+}
 function renderStationSearch(){
   var el = $("routeResults");
   var input = $("stationInput");
@@ -3989,8 +4196,9 @@ function renderStationSearch(){
   $("stationClear").hidden = !q;
   var html;
   if (!q){
+    cancelPlaceEtas();
     html = '<section class="route-wrap"><div class="panel">' +
-      '<p class="note">輸入站名，列出喺嗰站上車嘅路線；輸入目的地，列出去嗰度嘅路線。撳一條直接入路線詳情，上車站會揀返你搜尋嘅站（目的地搜尋就揀最近嗰站）。港鐵站名都搵到，撳入去港鐵頁睇。</p>' +
+      '<p class="note">輸入站名，列出喺嗰站上車嘅路線同下一班車；輸入目的地，列出去嗰度嘅路線（上車站揀最近嗰站）。每行同附近版一樣：車資、上車站、距離、步行估算同幾分鐘有車，撳星置頂，撳一條入路線詳情。港鐵站名都搵到，撳入去港鐵頁睇。</p>' +
       "</div></section>";
   } else if (!INDEX || !SECTIONAL){
     html = '<section class="route-wrap"><div class="panel">' +
@@ -3998,11 +4206,13 @@ function renderStationSearch(){
   } else {
     var matches = placeRouteMatches(q);
     if (!matches.length){
+      cancelPlaceEtas();
       html = '<section class="route-wrap"><div class="panel">' +
         '<p class="note">搵唔到站名或目的地有「' + esc(q) +
         '」嘅路線，試下打短啲或者改用路線編號。</p></div></section>';
     } else {
       var shown = matches.slice(0, 60);
+      ensurePlaceEtas(shown, q);
       var rowList = shown.map(function(m){
         if (m.mtrStation){
           return '<button type="button" class="match-row" data-mtr-station="' +
@@ -4017,30 +4227,25 @@ function renderStationSearch(){
               ? '<span class="match-dist tnum">' + esc(fmtDist(m.distanceM)) + "</span>"
               : "") + "</button>";
         }
-        var opLabel = m.co === "gmb" && m.line
-          ? "小巴·" + (GMB_REGION[m.line] || m.line)
-          : CO_META[m.co].label;
-        return '<button type="button" class="match-row" data-open="1" data-co="' +
-          esc(m.co) + '" data-route="' + esc(m.route) + '" data-dest="' +
-          esc(m.dest) + '" data-stop-id="' + esc(m.stopId) +
-          '" data-stop-name="' + esc(m.stopName) + '" data-line="' +
-          esc(m.line || "") + '" aria-label="查看路線詳情 ' + esc(m.route) +
-          " 往 " + esc(m.dest) + '">' +
-          '<span class="route-col"><span class="route-no tnum">' + esc(m.route) +
-          '</span><span class="operator" style="color:' + CO_META[m.co].color +
-          '">' + esc(opLabel) + "</span></span>" +
-          '<span class="place-main"><span class="match-dest" title="往' +
-          esc(m.dest) + '"><span class="to">往</span>' + esc(m.dest) + "</span>" +
-          '<span class="place-via">' +
-          esc(m.via ? "喺「" + m.via + "」上車" : "上車站：" + m.stopName) +
-          "</span></span>" +
-          (m.distanceM !== null
-            ? '<span class="match-dist tnum" title="上車站距離">' +
-              esc(fmtDist(m.distanceM)) + "</span>" : "") + "</button>";
+        /* Bus matches in the nearby-page layout (distBelow: stop
+           name takes the whole second line, distance leads the
+           walking line), live departure at the boarding stop,
+           star to pin — exactly as on the nearby page. Distance
+           is recomputed from the current centre so it stays
+           honest between ETA refreshes. */
+        var dep = placeDep(m);
+        var fresh = distanceToStop(placeIndexCo(m), m.stopId);
+        return depRowHtml(dep, m.stopId, m.stopName,
+          isPinned(dep.co, dep.route, dep.dest, m.stopId),
+          {distanceM: fresh === null ? m.distanceM : fresh,
+           distBelow:true});
       });
+      var etaNote = (placeEtas.loading || placeEtaTimer)
+        ? (placeEtas.fetchedAt ? " · 更新緊班次…" : " · 搵緊班次…") : "";
       html = '<section class="route-wrap">' +
-        '<div class="section-head"><span class="left">「' + esc(q) + '」· ' +
-        matches.length + " 條路線</span></div>" +
+        '<div class="section-head match-head"><span class="left">「' +
+        esc(q) + '」· ' + matches.length + " 條路線" + esc(etaNote) +
+        "</span></div>" +
         '<div class="panel match-panel"><div class="rows">' +
         rowList.map(function(r){ return "<div>" + r + "</div>"; }).join("") +
         "</div>" +
@@ -4054,9 +4259,103 @@ function renderStationSearch(){
   lastMatchHtml = null;
 }
 
+/* A route number typed in full (an exact catalog route, not just a
+   prefix of longer numbers) shows that route's own directions in
+   the nearby-page layout — nearest boarding stop, fare, distance +
+   walking estimate and minutes — inline in the match list, while
+   the other prefix matches keep their plain rows and the keypad
+   stays put for the next keystroke. The departures come from the
+   same nearest-stop search the Enter / suggestion results view
+   runs (runRouteSearch + refreshRouteEtas), debounced so fast
+   typing through an intermediate complete number (1 -> 11 -> 112)
+   does not fire a search per keystroke. Until the departures land
+   the exact route keeps its plain direction rows, so the list is
+   never blank and a route whose directions cannot be fetched
+   simply stays in the plain layout, still tappable into detail. */
+function centreKey(){
+  return loc.status === "ok"
+    ? loc.lat.toFixed(3) + "," + loc.lng.toFixed(3) : "noloc";
+}
+function exactRouteReady(query){
+  return !!(query && routeSearch.query === query &&
+    routeSearch.status === "ok" && routeSearch.results.length);
+}
+function ensureExactRoute(query){
+  var exact = !!(query && INDEX && routeCatalog &&
+    routeCatalog.byRoute[query]);
+  if (!exact){
+    if (exactTimer) clearTimeout(exactTimer);
+    exactTimer = null; exactTimerFor = null;
+    return;
+  }
+  if (routeSearch.query === query){
+    if (routeSearch.status === "loading") return;
+    /* Directions not found (special service, transient API failure):
+       keep the plain rows; retyping or Enter retries the search. */
+    if (routeSearch.status === "notFound") return;
+    if (routeSearch.status === "ok" &&
+        routeSearch.centreKey === centreKey() &&
+        Date.now() - (routeSearch.fetchedAt || 0) < 60000) return;
+  }
+  if (exactTimer && exactTimerFor === query) return;
+  if (exactTimer) clearTimeout(exactTimer);
+  exactTimerFor = query;
+  exactTimer = setTimeout(function(){
+    exactTimer = null; exactTimerFor = null;
+    if (activeTab !== "route" || routeMode !== "number" ||
+        routeView !== "match" || routeQueryValue() !== query) return;
+    if (routeSearch.query === query && routeSearch.status === "ok" &&
+        routeSearch.directions.length)
+      refreshRouteEtas(); // stale ETAs / moved centre, same directions
+    else if (!(routeSearch.query === query &&
+               routeSearch.status === "loading"))
+      runRouteSearch(query);
+  }, 450);
+}
+/* The exact route's direction rows in the nearby layout
+   (distBelow: stop name takes the whole second line, distance
+   leads the walking line), nearest direction first — the order
+   refreshRouteEtas already sorted the results into. Distance is
+   recomputed from the current centre so walking follow keeps the
+   metres, walk estimate and catchability honest between ETA
+   refreshes. Tapping a row opens that direction's detail at the
+   boarding stop shown; the star pins it, as on the nearby page. */
+function exactDepRowsHtml(){
+  var out = [];
+  routeSearch.results.forEach(function(res){
+    var dir = res.dir;
+    var fresh = distanceToStop(dir.indexCo, res.stop[0]);
+    var dist = fresh === null ? res.distanceM : fresh;
+    if (res.departures.length){
+      res.departures.forEach(function(dep){
+        out.push(depRowHtml(dep, res.stop[0], res.stop[1],
+          isPinned(dep.co,dep.route,dep.dest,res.stop[0]),
+          {distanceM:dist, distBelow:true}));
+      });
+    } else {
+      var dep = {co:dir.co,route:dir.route,
+        dest:dir.dest || (MTR_LINES[dir.line] ? MTR_LINES[dir.line].name + "（兩方向）" : "終點站"),
+        line:dir.line,etas:[],platform:null,
+        note:res.error || "暫時冇班次"};
+      out.push(depRowHtml(dep, res.stop[0], res.stop[1], false,
+        {distanceM:dist, distBelow:true, hideStar:true}));
+    }
+  });
+  return out;
+}
 function renderRouteMatches(){
   var el = $("routeResults");
   var query = routeQueryValue();
+  ensureExactRoute(query);
+  var exact = query && routeCatalog && routeCatalog.byRoute[query]
+    ? query : null;
+  var exactReady = exact && exactRouteReady(query);
+  /* Compact page while the exact route's direction rows are up
+     (see body.route-exact): only once the departures have landed,
+     never mid-typing, so the keypad does not shrink under the
+     user's finger between keystrokes. */
+  document.body.classList.toggle("route-exact",
+    !!(exactReady && activeTab === "route"));
   var html;
   if (!query){
     html = '<section class="route-wrap"><div class="panel">' +
@@ -4067,7 +4366,7 @@ function renderRouteMatches(){
           '" style="background:' + MTR_LINES[code].color + '">' +
           esc(MTR_LINES[code].name) + "</button>";
       }).join("") + "</div>" + recentHtml() +
-      '<p class="note" style="padding-top:.5rem">用下面鍵盤輸入路線編號，即時列出符合路線；撳一條就直接入嗰個方向嘅路線詳情，上車站自動揀離你而家位置最近嗰站（未定位就由總站睇起），睇到到站時間同車資。灰色掣即係冇路線跟尾。唔記得編號可以切去上面「站名／目的地」搜尋。</p>' +
+      '<p class="note" style="padding-top:.5rem">用下面鍵盤輸入路線編號，即時列出符合路線；打完整一條路線編號，嗰條路線每個方向即刻出最近站、車資、距離步行同幾分鐘有車（同附近版一樣排版），其他符合路線照舊列喺下面，鍵盤保留可以繼續打；撳一條就直接入嗰個方向嘅路線詳情，上車站自動揀離你而家位置最近嗰站（未定位就由總站睇起），睇到到站時間同車資。灰色掣即係冇路線跟尾。唔記得編號可以切去上面「站名／目的地」搜尋。</p>' +
       "</div></section>";
   } else {
     var routes = catalogMatches(query);
@@ -4080,6 +4379,12 @@ function renderRouteMatches(){
       routes.forEach(function(route){
         if (rows.length >= 80) return;
         shownRoutes.push(route);
+        if (route === exact && exactReady){
+          exactDepRowsHtml().forEach(function(rowHtml){
+            if (rows.length < 80) rows.push({html:rowHtml,exact:true});
+          });
+          return;
+        }
         var byDest = {}, order = [];
         (routeCatalog.byRoute[route] || []).forEach(function(entry){
           if (!entry.dests.length){
@@ -4146,8 +4451,8 @@ function renderRouteMatches(){
           });
         order.forEach(function(row){
           if (rows.length < 80)
-            rows.push(matchRowHtml(route, row.ops, row.dest,
-              route === query, row.distanceM));
+            rows.push({html:matchRowHtml(route, row.ops, row.dest,
+              route === query, row.distanceM),exact:false});
         });
       });
       ensureCtbDests(shownRoutes);
@@ -4155,11 +4460,21 @@ function renderRouteMatches(){
         ? '<p class="match-more">仲有 ' + (routes.length - shownRoutes.length) +
           " 條路線，輸入多一位收窄清單。</p>"
         : "";
+      var exactNote = exactReady
+        ? (loc.status === "ok" ? " · " + exact + " 最近站班次"
+                               : " · 未定位，" + exact + " 由總站睇起")
+        : exact && (exactTimerFor === query ||
+            (routeSearch.query === query &&
+             routeSearch.status === "loading"))
+          ? " · 搵緊 " + exact + " 最近站班次…" : "";
       html = '<section class="route-wrap">' +
-        '<div class="section-head"><span class="left">「' + esc(query) + '」開頭 · ' +
-        routes.length + " 條路線</span></div>" +
+        '<div class="section-head match-head"><span class="left">「' + esc(query) + '」開頭 · ' +
+        routes.length + " 條路線" + esc(exactNote) + "</span></div>" +
         '<div class="panel match-panel"><div class="rows">' +
-        rows.map(function(r){ return "<div>" + r + "</div>"; }).join("") +
+        rows.map(function(r){
+          return '<div' + (r.exact ? ' class="exact-dep"' : "") + ">" +
+            r.html + "</div>";
+        }).join("") +
         "</div>" + more + "</div></section>";
     }
   }
@@ -4259,6 +4574,7 @@ function renderRouteResults(){
   var el = $("routeResults");
   if (!el) return;
   if (routeMode === "place"){
+    document.body.classList.remove("route-exact");
     renderStationSearch();
     return;
   }
@@ -4267,6 +4583,7 @@ function renderRouteResults(){
     renderRouteMatches();
     return;
   }
+  document.body.classList.remove("route-exact");
   lastMatchHtml = null;
   if (routeSearch.status === "idle"){
     el.innerHTML = '<section class="route-wrap"><div class="panel">' +
@@ -6191,6 +6508,20 @@ function selectRoute(q){
   if (routeTimer) clearTimeout(routeTimer);
   routeView = "results";
   recordRecent({route:q,dest:"",ops:[],label:q});
+  /* The fully-typed route's inline departures already ran this
+     search: Enter just opens the results view on the same data
+     (refreshing only when stale or the centre moved) instead of
+     fetching the directions again. */
+  if (routeSearch.query === q &&
+      (routeSearch.status === "loading" ||
+       (routeSearch.status === "ok" && routeSearch.directions.length))){
+    renderRouteResults();
+    if (routeSearch.status === "ok" &&
+        (routeSearch.centreKey !== centreKey() ||
+         Date.now() - (routeSearch.fetchedAt || 0) >= 60000))
+      refreshRouteEtas();
+    return;
+  }
   runRouteSearch(q);
 }
 /* Route search mode switch: keypad by number, or typed station /
@@ -6291,12 +6622,20 @@ setInterval(function(){
 setInterval(function(){
   // Keep "x 分鐘" labels and the data-age label honest between
   // refreshes — open page only, hidden pages render when opened.
-  // Route search while typing (match list / station search) has no
-  // minute labels, so it is not rebuilt under the user's fingers;
-  // only its results view, which shows ETAs, re-renders.
+  // Route search while typing a number (match list) has no minute
+  // labels, so it is not rebuilt under the user's fingers; only
+  // the views that show ETAs re-render: the results view, the
+  // match list once a fully-typed route's nearest-stop rows are
+  // showing inline, and station/destination search with a query
+  // (its rows carry minutes in the nearby layout; the input sits
+  // outside the rebuilt list, so typing is not disturbed).
   if (document.hidden || detail) return;
   if (activeTab === "route" &&
-      !(routeMode === "number" && routeView === "results")) return;
+      !((routeMode === "number" &&
+         (routeView === "results" ||
+          exactRouteReady(routeQueryValue()))) ||
+        (routeMode === "place" && $("stationInput") &&
+         $("stationInput").value.trim()))) return;
   renderActivePage();
 }, 20000);
 setInterval(updateUpdatedAt, 1000);
