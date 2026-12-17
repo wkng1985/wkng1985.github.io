@@ -87,9 +87,12 @@
   /* Route-search page: no location header at all — the ad slot and
      the search controls start at the very top, and an open manual
      picker stays hidden there too. This page still refreshes on
-     open and on the auto timer, it just has no header row. */
-  body.route-tab .controls{display:none}
-  body.route-tab #manualWrap{display:none}
+     open and on the auto timer, it just has no header row. The
+     info page （說明） hides the header the same way: it is static
+     text (version date, changelog, usage, privacy, about) with
+     nothing to locate or refresh. */
+  body.route-tab .controls,body.info-tab .controls{display:none}
+  body.route-tab #manualWrap,body.info-tab #manualWrap{display:none}
   body.route-tab #page-route .ad-slot{margin-top:.25rem}
   .updated{font-size:.72rem;font-weight:400;color:var(--dim);white-space:nowrap}
   .icon-btn{width:2.25rem;height:2.25rem;min-height:2.25rem;border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgba(16,26,42,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -513,16 +516,28 @@
   .loc-steps .steps{margin-top:.25rem}
   .suggest-row{display:flex;flex-wrap:wrap;gap:.375rem;padding:.75rem 1rem}
   .suggest-row button{border-radius:999px;background:var(--surface-2);padding:.375rem .75rem;font-weight:700;font-size:.9rem}
-  footer{padding:.75rem .25rem 0;font-size:.75rem;line-height:1.7;color:var(--dim)}
-  /* The long usage/data notes live behind one collapsible toggle so
-     the page bottom is a single line until the reader opens it. */
-  .footer-details summary{display:flex;align-items:center;gap:.375rem;min-height:2.75rem;
-    padding:.375rem .25rem;font-size:.85rem;font-weight:700;color:var(--dim);
+  /* Info page （說明）: version date and changelog on top, then the
+     long usage / privacy / about texts behind collapsible toggles,
+     at a readable size now they have their own page instead of
+     small print at the foot of every page. */
+  .info-panel{margin-top:.625rem;padding:.75rem .875rem}
+  .info-version{display:flex;align-items:baseline;gap:.625rem}
+  .info-version-label{font-size:.85rem;font-weight:700;color:var(--dim)}
+  .info-version-date{font-size:1.15rem;font-weight:800}
+  .info-h{font-size:1rem;font-weight:800;margin:1rem 0 .375rem}
+  .changelog{list-style:none;margin:0;padding:0}
+  .changelog li{padding:.5rem 0;border-top:1px solid var(--border)}
+  .changelog li:first-child{border-top:0;padding-top:.125rem}
+  .cl-date{display:block;font-size:.8rem;font-weight:700;color:var(--accent)}
+  .changelog p{margin:.1875rem 0 0;font-size:.92rem;line-height:1.65}
+  .info-details{padding:.25rem .875rem}
+  .info-details summary{display:flex;align-items:center;gap:.375rem;min-height:2.75rem;
+    padding:.375rem 0;font-size:1rem;font-weight:800;color:var(--text);
     cursor:pointer;list-style:none}
-  .footer-details summary::-webkit-details-marker{display:none}
-  .footer-details summary::before{content:"▸";font-size:.8rem;line-height:1}
-  .footer-details[open] summary::before{content:"▾"}
-  .footer-body{padding:0 .25rem}
+  .info-details summary::-webkit-details-marker{display:none}
+  .info-details summary::before{content:"▸";font-size:.8rem;line-height:1;color:var(--dim)}
+  .info-details[open] summary::before{content:"▾"}
+  .info-body{padding:0 0 .625rem;font-size:.92rem;line-height:1.75;white-space:pre-line}
   /* Radius, sort and operator filter only mean something once
      there is a centre to measure from; renderLocation hides them
      until then (the auto-refresh toggle lives in the header and
@@ -544,8 +559,8 @@
   .mtr-head .st-dist{margin-left:auto;color:var(--dim);font-size:.8rem;white-space:nowrap}
   .line-chip{border-radius:999px;padding:.125rem .5rem;font-size:.72rem;font-weight:700;color:#fff;white-space:nowrap}
   /* Bottom tab bar, like the reference app: icon over label, active
-     tab gets a soft pill behind its icon. Four pages: nearby routes,
-     favourites, route search, MTR. */
+     tab gets a soft pill behind its icon. Five pages: nearby
+     routes, favourites, route search, MTR, info （說明）. */
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);
     border-top:1px solid var(--border);box-shadow:0 -1px 6px rgba(16,26,42,.08);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -747,19 +762,40 @@
     </div>
     <div id="mtrWrap"></div>
   </section>
-  <footer id="footer">
-    <details class="footer-details">
+  <section class="page" id="page-info" aria-label="說明" hidden>
+    <div class="panel info-panel">
+      <div class="info-version">
+        <span class="info-version-label">版本日期</span>
+        <span class="info-version-date tnum">2026年12月17日</span>
+      </div>
+      <h2 class="info-h">更新紀錄</h2>
+      <ul class="changelog">
+        <li>
+          <span class="cl-date tnum">2026年12月17日</span>
+          <p>新增「說明」分頁，集中版本日期、更新紀錄、使用說明、私隱政策同關於本站。找路線打完整路線編號，或者用站名／目的地搜尋，每行即刻顯示最近上車站、車資、距離、步行估算同下一班時間。</p>
+        </li>
+        <li>
+          <span class="cl-date tnum">2026年12月16日</span>
+          <p>港鐵頁只顯示 1 公里內嘅車站；找路線撳港鐵綫，先出最近站班次，下面全綫站序清單可以揀其他站；港鐵揀咗落車站，逐段顯示轉車站、方向同月台。加入 Google Analytics 訪客統計，私隱政策同步更新。</p>
+        </li>
+        <li>
+          <span class="cl-date tnum">2026年12月15日</span>
+          <p>本站推出：附近路線、常用路線、找路線同港鐵到站查詢，巴士／小巴車資按上車站分段顯示，撳星可以儲存常用路線。</p>
+        </li>
+      </ul>
+    </div>
+    <details class="panel info-panel info-details">
     <summary>使用說明同資料來源</summary>
-    <div class="footer-body" id="footerBody">
-    下面分四頁：附近路線（巴士同小巴）、常用路線、找路線、港鐵。到站時間來自九巴／龍運、城巴、嶼巴、專線小巴同港鐵官方即時資料；「原定班次」係按時間表推算。附近、常用同港鐵頁頁頂都顯示定位位置（位置名由 OpenStreetMap 按座標換算，換算唔到就顯示最近港鐵站），右上角有手動揀位置、重新定位同更新掣，下面係資料更新時間同自動更新開關；找路線頁唔顯示呢行，廣告（啟用後）同搜尋直接置頂。
+    <div class="info-body" id="usageBody">
+    下面分五頁：附近路線（巴士同小巴）、常用路線、找路線、港鐵、說明。到站時間來自九巴／龍運、城巴、嶼巴、專線小巴同港鐵官方即時資料；「原定班次」係按時間表推算。附近、常用同港鐵頁頁頂都顯示定位位置（位置名由 OpenStreetMap 按座標換算，換算唔到就顯示最近港鐵站），右上角有手動揀位置、重新定位同更新掣，下面係資料更新時間同自動更新開關；找路線同說明頁唔顯示呢行：找路線頁廣告（啟用後）同搜尋直接置頂，說明頁放版本日期、更新紀錄、使用說明、私隱政策同關於本站。
     附近路線頁唔分車站：揀 300 米就出晒 300 米內所有巴士／小巴路線（100／500／1000 米一樣，車站太密嗰陣揀 100 米收窄，100 米唔會自動擴大範圍，範圍內冇站就揀返大啲），有即時班次嘅行先、冇班次（時鐘圖示）嘅沉底，兩組入面預設按路線號排列（1、1A、2…968，之後字母線 A41、B8、E41），上面「排序」可以改按最快到站或者最近車站排列（一樣冇班次沉底，組內先跟所揀排序）。每行第二行站名佔晒中間闊度（長站名可以延伸，太長先縮短），下面一行係距離、步行估算（按直線距離估算，實際路線可能較長）同下一班趕唔趕得切：步行時間夠有餘係「趕得切」，要跑先趕到係「要跑」，點跑都趕唔切係紅色「趕唔切」。同一條路線同一方向喺範圍內有幾個上車站，只顯示最近嗰個（嗰站暫時冇即時班次而較遠嘅站有，就顯示較遠嗰個；範圍內全部冇即時班次嗰陣，會沿路線向下游查多幾站，下游有車就喺原本最近上車站嗰行標「下游有車」，上車站同距離唔變，唔會攞下游站取代上車站，亦唔會直接寫無班次；全部查晒冇先淨顯示時鐘圖示）；尾站本身只落客、唔做上車站，入總站方向唔會喺尾站出，範圍內有較早站就用較早站，尾二站照常顯示。港鐵頁上面預留廣告位（未啟用廣告前唔顯示、唔佔位），下面獨立顯示 1 公里內嘅港鐵站（只顯示 1 公里內嘅站，範圍內冇站就唔顯示車站），每站一張卡，班次按月台號排列；想睇指定港鐵站，去找路線頁用站名搜尋撳入嚟，唔使改定位，睇完撳「睇返 1 公里內車站」返去 1 公里內嘅站；卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算，實際路線可能較長），每行只顯示綫路、往終點站（目的地字大啲）、右邊月台牌同下一班仲有幾多分鐘，分鐘下面加開車鐘點（例如 13:42開），唔再重覆站名同距離，清單亦唔顯示車資。找路線頁頂部大字顯示輸入緊嘅路線編號，下面即時列出符合路線（路線號、營辦商、往終點站、最近車站距離；同一編號有多條重覆路線就按距離近嘅排上面）；打完整一條路線編號嗰陣，嗰條路線每個方向會換成附近版排版，即刻出最近上車站、車資、距離、步行估算同下一班幾分鐘有車（未定位就由總站睇起），其他前綴符合路線照舊列喺下面，鍵盤保留可以繼續打（出班次嗰陣上面輸入區同鍵盤會收窄少少，等成條路線每個方向一屏睇曬，唔使碌），班次跟自動更新一齊更新，底部鍵盤有數字掣，右邊字母掣按目前輸入只出有路線跟尾嘅字母（例如入 112 出 A、M、S），冇路線嘅數字／字母掣變灰唔可撳，另有清除全部同退格掣；撳一條符合路線就直接入嗰個方向嘅路線詳情，上車站自動揀離你最近嗰站，未輸入時可以揀港鐵綫同最近查過嘅路線；撳港鐵綫先出最近站班次，下面加全綫站序清單，撳邊站就同頁換嗰站班次（只查嗰站，唔使查全綫），揀咗其他站可以撳「返最近站」。找路線上面亦可以切去「站名／目的地」：輸入站名列出喺嗰站上車嘅路線，輸入目的地列出去嗰度嘅路線（上車站揀最近嗰站），每行同附近版一樣即刻出車資、上車站、距離、步行估算同下一班幾分鐘有車（跟自動更新一齊更新，冇即時班次就出時鐘圖示），撳星可以置頂，港鐵站名撳入去港鐵頁。常用路線頁放你撳星置頂嘅路線，儲存在呢部裝置，每行排版跟附近路線頁一樣，左邊路線號同營辦商，中間上面「往終點站」同右邊車資（全程車資「全程」同金額同一行），再右邊係分鐘同右上角粒星，第二行置頂嗰個上車站名佔晒中間闊度（長站名可以延伸，太長先縮短），第三行距離、步行約幾多分鐘同趕唔趕得切，頁頂星號「常用路線」標題同排序掣放同一行，排名按距離（上車站近嘅行先，同距離按路線號）或者路線號（同號按距離近嘅行先）排序，取消置頂之後有幾秒可以撳「復原」。附近頁嘅範圍、排序、營辦商篩選，常用頁排序同自動更新開關會記喺呢部裝置，下次開返跟返上次揀法。用手機定位嗰陣行路中心會自動跟住你移動（附近頁距離同步行估算即時更新，行遠咗會自動重新搵附近路線），手動揀定位置就唔會跟；喺常用、找路線或者港鐵頁嗰陣，定位只喺背景更新，唔會跳返附近頁或者打斷搜尋，新位置喺下次輸入、自動更新班次或者再開嗰頁嗰陣先反映。手機返回掣會先閂路線詳情、再返上一個分頁，唔會即刻離開網站。更新只做開緊嗰頁，其他頁開嗰陣先載入；更新期間保留舊清單唔跳版，頁頂顯示資料幾多秒前更新。
     撳任何一條路線會開路線詳情頁：按次序列出沿途車站，可以撳「Google 地圖睇路線」跳去 Google 地圖睇由上車站去落車站嘅公共交通路線，上車站會展開顯示下一班時間；展開入面可以揀落車站（港鐵可以揀全港任何港鐵站做終點，跨綫轉車都計埋車程、站數同車資，並逐段寫明上車／轉車站、綫路、方向同月台，月台按即時班次推斷、冇即時班次就以車站指示牌為準），按上車站同落車站估算車程同坐幾多個站，有下一班時間就加埋預計到達鐘點（例如預計 14:05 到達；有營辦商到站時間就按嗰個推算，冇就按站距同停站時間估算，只供參考，唔係營辦商公布嘅車程）。亦可以切換方向、撳其他車站轉上車站，展開嗰格深灰色框右上角粒星置頂而家揀緊嗰站，展開區唔再獨佔一行置頂掣。每行左邊係路線號同營辦商，中間上面行係往終點站、右邊係車資（港鐵行右邊改放月台牌，唔顯示車資），第二行係上車站名（附近同常用頁第二行站名佔晒中間闊度、長啲可以延伸，距離放第三行同步行估算一齊；站名太長會縮短顯示，車資／月台固定喺右邊，唔會俾遮住），右邊大字係首班仲有幾多分鐘到、下面加開車鐘點（例如 13:42開）、再下面細字係之後班次；右邊出時鐘圖示即係暫時冇即時班次。九巴（紅）同龍運（青）班次分開標示，附近頁篩選可以只睇其中一間。距離係直線距離。附近路線兩段式載入：最近嘅車站同路線先出第一屏，其餘按距離喺背景補齊，範圍內所有路線最終都會出齊；範圍大、車站多嗰陣補齊需時較耐，頁頂有載入進度。想睇其他地方，喺附近、常用或者港鐵頁頂撳右上角「＋」位置圖示，人手輸入地區、街道或者車站名，揀咗就以嗰度為中心，選擇會儲存在呢部裝置；撳頁頂定位圖示用返手機定位。定位唔到（例如喺 WhatsApp 等 App 入面開連結，或者 Chrome 之前封鎖咗位置、唔再彈詢問）會自動開手動揀位置，輸入地區／街道／車站一樣出到附近同港鐵數據；找路線搜尋唔使定位都用得（站名搜尋搵到港鐵站，撳入去港鐵頁睇嗰站班次），路線搜尋未定位時由總站睇起。Chrome 唔彈權限詢問通常係記住咗之前嘅「封鎖」，要喺網址列鎖頭／調校圖示嘅「權限」入面改返「允許」，撳重新定位先會生效。
     車資：巴士／小巴按上車站分段計（hkbus.app 彙整營辦商分段車資，2026-12-15；嶼巴星期日及公眾假期按假期車資），路線詳情每站右邊顯示嗰站上車嘅車資；查唔到分段資料就標「全程」加運輸署「公共交通路線及收費資料」嘅全程車資（2026-12-08），中途站上車實際可能較平。落車拍卡短途分段（九巴區域計劃、城巴「上落拍卡」指定路線、793、B8，2026-12-15 核對）只喺路線詳情揀咗落車站而且成程喺分段範圍內先顯示分段價。九巴站頭拍卡機只設於指定車站：揀咗落車站會注明嗰站有冇拍卡機，冇就寫最近邊個站有（連距離），沿途有機嘅站亦標「有拍卡機」；城巴全部喺車上拍，落車前去車頭收費器再拍就得，唔使搵站頭機（73華富邨三站、971四站另有站頭回贈機，但車頭拍同樣得）。未包嘅路線唔會估價。揀咗落車站之後轉上車站，落車站會保留。港鐵清單唔顯示車資（去終點嘅價冇乜用），右邊改放月台牌；入路線詳情揀咗落車站，先顯示跟所揀落車站計嘅八達通成人車資（港鐵開放數據，機場快綫往機場／博覽館未有資料，查唔到就唔顯示車資）。實際收費以營辦商公布為準。
     </div>
     </details>
-    <details class="footer-details">
+    <details class="panel info-panel info-details">
     <summary>私隱政策</summary>
-    <div class="footer-body">
+    <div class="info-body">
     本站係一個靜態網頁，冇帳戶、冇登入，亦冇自己嘅伺服器儲存訪客資料。
     定位：經你喺瀏覽器批准之後，本站先會讀取手機位置，用嚟搵附近車站同計算距離；座標會傳送去 OpenStreetMap 嘅地點服務換算位置名，你人手輸入地區／街道搜尋時，輸入嘅文字亦會傳去同一服務。本站唔會將你嘅位置上載或儲存喺任何伺服器。
     裝置儲存：你撳星置頂嘅常用路線、人手揀定嘅位置中心，同範圍／排序／篩選／自動更新等偏好設定，會儲存在你自己部裝置嘅瀏覽器（localStorage），唔會傳送出去；清除瀏覽器嘅網站資料即可刪除。
@@ -769,14 +805,14 @@
     本政策最後更新：2026 年 12 月 16 日。
     </div>
     </details>
-    <details class="footer-details">
+    <details class="panel info-panel info-details">
     <summary>關於本站</summary>
-    <div class="footer-body">
+    <div class="info-body">
     本站俾香港乘客免費查閱巴士、專線小巴同港鐵嘅即時到站時間：按手機定位列出附近路線下一班車、開車鐘點、車資同去車站嘅距離同步行估算；亦可以輸入路線編號、站名或目的地搜尋，撳星儲存常用路線，入路線詳情睇沿途車站、估算車程同分段車資。
     到站數據來自各營辦商經政府開放數據平台公布嘅官方即時資料，車資按營辦商分段表同運輸署資料彙整（日期見上面「使用說明同資料來源」）。本站並非九巴、龍運、城巴、嶼巴、專線小巴營辦商或港鐵公司嘅官方網站，同該等機構冇從屬關係；到站時間、車程估算同車資只供參考，實際班次同收費以營辦商公布為準。
     </div>
     </details>
-  </footer>
+  </section>
 </main>
 <section class="detail" id="detail" aria-label="路線詳情" hidden>
   <div class="ad-slot detail-ad" id="detailAdSlot" aria-label="廣告">
@@ -806,6 +842,10 @@
     <button type="button" data-tab="mtr" aria-pressed="false">
       <span class="tab-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 10h16M8 21l1.5-4M16 21l-1.5-4"/><circle cx="8.5" cy="13.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="13.5" r=".6" fill="currentColor"/></svg></span>
       港鐵
+    </button>
+    <button type="button" data-tab="info" aria-pressed="false">
+      <span class="tab-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor" stroke="none"/></svg></span>
+      說明
     </button>
   </div>
 </nav>
@@ -879,7 +919,7 @@
    同置頂仍然當同一個站：搜尋只出一個結果，置頂以路線為準，舊置頂
    認得係同一個總站；附近清單就逐個上車位查，同一路線方向去重後
    顯示最近嗰個上車位。版面排得密，闊螢幕平排清單雙欄顯示。路線
-   搜尋照舊搵最近嗰個上車位。版面跟參考截圖下面分頁，共四頁：
+   搜尋照舊搵最近嗰個上車位。版面跟參考截圖下面分頁，共五頁：
    附近路線（巴士／小巴平排清單，唔再夾港鐵）、常用路線（置頂獨立
    一頁）、找路線（路線搜尋獨立一頁；打完整路線編號出最近站班次、站名／目的地搜尋每行一樣用附近版排版出班次；港鐵綫先出最近站班次、下面全綫站序清單撳站同頁換班次，只查揀嗰站）、港鐵（1 公里內港鐵站獨立一頁，
    每站一卡、按月台號排；只顯示 1 公里內嘅站，冇就唔顯示車站
@@ -887,7 +927,9 @@
    卡頂顯示站名、距離同步行約幾多分鐘（按直線距離估算），卡內
    每行刪走重覆站名、距離同「港鐵」標示，只留綫路、往終點站、
    右邊月台牌、下一班分鐘同開車鐘點；清單唔顯示車資，入詳情
-   揀咗落車站先計車資）。
+   揀咗落車站先計車資）、說明（版本日期、更新紀錄，之後係可摺疊
+   嘅使用說明同資料來源、私隱政策、關於本站；唔顯示定位行，
+   唔自動更新，冇廣告位）。
    頂部定位（位置名、手動／重新定位掣、手動揀位置面板）只喺
    附近路線頁顯示，其他三頁頂部只留一行資料時間、自動更新同
    更新掣。班次行：左邊大字路線號、下方細字
@@ -1003,7 +1045,7 @@ var refreshing = false;
 var lastRefreshAt = 0;
 var manualOpen = false;
 var permWatching = false;
-var activeTab = "nearby"; // nearby|fav|route|mtr
+var activeTab = "nearby"; // nearby|fav|route|mtr|info
 var mtrBoards = [];       // nearest MTR station boards, nearest first
 var mtrMeta = null;       // {noneWithin,chosen} — no station within 1 km / picked station
 var mtrSeq = 0;
@@ -1027,8 +1069,8 @@ var undoTimer = null;
 /* Only the open tab refreshes. Other tabs are marked stale when the
    centre moves (or pins change) and load when next opened, instead
    of every tab refetching every cycle behind the scenes. */
-var tabStale = {nearby:true,fav:true,route:true,mtr:true};
-var tabRefreshedAt = {nearby:0,fav:0,route:0,mtr:0};
+var tabStale = {nearby:true,fav:true,route:true,mtr:true,info:false};
+var tabRefreshedAt = {nearby:0,fav:0,route:0,mtr:0,info:0};
 var pendingTabRefresh = false;
 var nearbyKey = null;      // centre|radius|filter the current boards belong to
 var mtrKey = null;         // centre|chosen station the current boards belong to
@@ -2974,7 +3016,8 @@ function renderActivePage(){
   if (activeTab === "mtr") renderMtr();
   else if (activeTab === "fav") renderFavourites();
   else if (activeTab === "route") renderRouteResults();
-  else renderBoards();
+  else if (activeTab === "nearby") renderBoards();
+  /* The info page is static text: nothing to re-render. */
   if (y > 0 && window.scrollY !== y) window.scrollTo(0, y);
 }
 /* Refresh only what is on screen: the open detail, or the open tab.
@@ -2985,6 +3028,9 @@ function refreshAll(){
   if (!INDEX) return;
   if (refreshing){ pendingTabRefresh = true; return; }
   var tab = detail ? "detail" : activeTab;
+  /* The info page is static text: nothing to refresh, and the
+     auto timer must not clear the board cache while it is open. */
+  if (tab === "info") return;
   boardCache = {};
   var job = null;
   if (tab === "detail"){
@@ -3729,25 +3775,28 @@ window.addEventListener("popstate", function(e){
   }
 });
 
-/* Bottom tab bar: four pages, one visible at a time. Only the open
+/* Bottom tab bar: five pages, one visible at a time. Only the open
    tab refreshes; a tab marked stale (centre moved, pins changed)
    or untouched for half a minute loads when opened, showing its
-   old list meanwhile instead of a blank page. */
+   old list meanwhile instead of a blank page. The info page is
+   static text and never refreshes. */
 function switchTab(tab, opts){
   if (detail) closeDetail();
   if ((!opts || !opts.fromHistory) && tab !== activeTab)
     pushNavState({hk:"tab",tab:tab});
   activeTab = tab;
   /* Location header on the nearby, favourites and MTR pages;
-     route search hides it (see .controls / body.route-tab). */
+     route search and the info page hide it (see .controls /
+     body.route-tab / body.info-tab). */
   document.body.classList.toggle("nearby-tab", tab === "nearby");
   updateUpdatedAt();
   document.body.classList.toggle("route-tab", tab === "route");
+  document.body.classList.toggle("info-tab", tab === "info");
   document.body.classList.toggle("route-place-tab",
     tab === "route" && routeMode === "place");
   if (tab !== "route") document.body.classList.remove("route-exact");
   if (tab === "route") ensureRouteCatalog();
-  ["nearby","fav","route","mtr"].forEach(function(key){
+  ["nearby","fav","route","mtr","info"].forEach(function(key){
     $("page-" + key).hidden = key !== tab;
   });
   /* Ads initialise after unhiding so AdSense measures a visible box. */
@@ -3760,7 +3809,7 @@ function switchTab(tab, opts){
   });
   renderActivePage();
   window.scrollTo(0, 0);
-  if (INDEX && (tabStale[tab] ||
+  if (tab !== "info" && INDEX && (tabStale[tab] ||
       Date.now() - tabRefreshedAt[tab] > 30000))
     refreshAll();
 }
@@ -6698,7 +6747,7 @@ fetchJson("data:application/json;base64,eyJnZW5lcmF0ZWRBdCI6IjIwMjYtMTItMTUiLCJz
   INDEX = json;
   buildClusters();
   pruneDuplicatePins();
-  $("footerBody").innerHTML += "車站索引：" + esc(INDEX.generatedAt) + "。";
+  $("usageBody").innerHTML += "車站索引：" + esc(INDEX.generatedAt) + "。";
   if (manualOpen) renderManualPicker();
   resolvePlaceName();
   if (manualOpen) renderManualResults();
